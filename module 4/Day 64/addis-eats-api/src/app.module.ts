@@ -1,0 +1,58 @@
+import { MiddlewareConsumer, Module, type NestModule } from '@nestjs/common';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { resolve } from 'node:path';
+import { LoggerModule } from 'nestjs-pino';
+import { AuthModule } from './auth/auth.module.js';
+import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
+import { ConfigModule, ConfigService } from './common/config.service.js';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
+import { RolesGuard } from './common/guards/roles.guard.js';
+import { LoggingInterceptor } from './common/interceptors/logging.interceptor.js';
+import { TimeoutInterceptor } from './common/interceptors/timeout.interceptor.js';
+import { loggerConfig } from './common/logger.config.js';
+import { RequestIdMiddleware } from './common/middleware/request-id.middleware.js';
+import { StorageModule } from './common/storage/storage.module.js';
+import { DishesModule } from './dishes/dishes.module.js';
+import { HealthController } from './health/health.controller.js';
+import { OrdersModule } from './orders/orders.module.js';
+import { RestaurantsModule } from './restaurants/restaurants.module.js';
+import { UsersModule } from './users/users.module.js';
+
+@Module({
+  imports: [
+    ConfigModule,
+    StorageModule,
+    LoggerModule.forRoot(loggerConfig),
+    ServeStaticModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => [
+        {
+          rootPath: resolve(config.get('UPLOAD_DIR') ?? './uploads'),
+          serveRoot: '/static',
+        },
+      ],
+    }),
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }]),
+    UsersModule,
+    AuthModule,
+    RestaurantsModule,
+    DishesModule,
+    OrdersModule,
+  ],
+  controllers: [HealthController],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: TimeoutInterceptor },
+    { provide: APP_FILTER, useClass: AllExceptionsFilter },
+  ],
+})
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(RequestIdMiddleware).forRoutes('*');
+  }
+}
