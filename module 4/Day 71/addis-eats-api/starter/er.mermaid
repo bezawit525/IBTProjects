@@ -1,0 +1,31 @@
+erDiagram
+  %% Starter ER diagram — extend to match all 6 domain entities and nullable links
+  USER ||--o{ ORDER : "places (customerId)"
+  %% TODO: add nullable courier link between USER and ORDER
+  RESTAURANT ||--o{ DISH : "offers"
+  RESTAURANT ||--o{ ORDER : "fulfils"
+  %% TODO: add ORDER_LINE (with unitPriceSantim) and SUPPORT_MESSAGE entities
+
+  USER {
+    int id PK
+    string email UK
+    string_array roles
+  }
+  RESTAURANT {
+    int id PK
+    string name
+    string area
+  }
+  DISH {
+    int id PK
+    int restaurantId FK
+    string name
+    int priceSantim
+  }
+  ORDER {
+    int id PK
+    int customerId FK
+    int restaurantId FK
+    string status
+    int totalSantim
+  }

@@ -1,0 +1,5 @@
+- **D<N> — <Short Decision Title>**
+  - **Context:** <1-2 lines on the constraint or problem.>
+  - **Decision:** <1 line stating what was chosen.>
+  - **Consequence:** <1-2 lines covering trade-offs and impact on future work.>
+  - **Status:** Accepted | Superseded

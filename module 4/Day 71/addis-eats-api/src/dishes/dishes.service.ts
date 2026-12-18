@@ -1,0 +1,136 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { AI_SERVICE, type AiService } from '../common/ai/ai.interface.js';
+import {
+  ImagePipelineService,
+  type StoredImageResult,
+} from '../common/storage/image-pipeline.service.js';
+import {
+  STORAGE,
+  type StorageService,
+} from '../common/storage/storage.interface.js';
+import { dishes as dishSeed, type Dish, type DishView } from './dish.types.js';
+import type { UpdateDishDto } from './dto/update-dish.dto.js';
+
+export interface DishDescriptionDraft {
+  dishId: number;
+  draft: string;
+  cached: boolean;
+  label: string;
+  chunks: string[];
+}
+
+@Injectable()
+export class DishesService {
+  private readonly rows: Dish[] = dishSeed.map((d) => ({ ...d }));
+  private readonly draftCache = new Map<number, string>();
+
+  constructor(
+    @Inject(STORAGE) private readonly storage: StorageService,
+    private readonly imagePipeline: ImagePipelineService,
+    @Inject(AI_SERVICE) private readonly ai: AiService,
+  ) {}
+
+  findAll(): DishView[] {
+    return this.rows.map((d) => this.toView(d));
+  }
+
+  findRawOne(id: number): Dish {
+    const dish = this.rows.find((x) => x.id === id);
+    if (!dish) throw new NotFoundException(`Dish ${id} not found`);
+    return dish;
+  }
+
+  findOne(id: number): DishView {
+    return this.toView(this.findRawOne(id));
+  }
+
+  getReferencedKeys(): string[] {
+    const keys: string[] = [];
+    for (const d of this.rows) {
+      if (d.imageKey) keys.push(d.imageKey);
+      if (d.thumbKey) keys.push(d.thumbKey);
+    }
+    return keys;
+  }
+
+  update(id: number, dto: UpdateDishDto): DishView {
+    const dish = this.findRawOne(id);
+    if (dto.name !== undefined) {
+      dish.name = dto.name;
+    }
+    if (dto.priceSantim !== undefined) {
+      dish.priceSantim = dto.priceSantim;
+    }
+    return this.toView(dish);
+  }
+
+  async setImage(
+    id: number,
+    file: Express.Multer.File,
+  ): Promise<StoredImageResult> {
+    const dish = this.findRawOne(id);
+    return this.imagePipeline.processAndStore('dishes', file, async (meta) => {
+      const previousImageKey = dish.imageKey;
+      const previousThumbKey = dish.thumbKey;
+      dish.imageKey = meta.imageKey;
+      dish.thumbKey = meta.thumbKey;
+      dish.imageOriginalName = meta.imageOriginalName;
+      dish.imageMimeType = meta.imageMimeType;
+      dish.imageSize = meta.imageSize;
+      return { previousImageKey, previousThumbKey };
+    });
+  }
+
+  async draftDescription(id: number): Promise<DishDescriptionDraft> {
+    const dish = this.findRawOne(id);
+    const cachedDraft = this.draftCache.get(dish.id);
+    if (cachedDraft) {
+      return {
+        dishId: dish.id,
+        draft: cachedDraft,
+        cached: true,
+        label: 'Suggested description — please review',
+        chunks: [cachedDraft],
+      };
+    }
+
+    const chunks: string[] = [];
+    if (this.ai.streamDescription) {
+      for await (const chunk of this.ai.streamDescription(
+        dish.name,
+        dish.priceSantim,
+      )) {
+        chunks.push(chunk);
+      }
+    } else {
+      const res = await this.ai.complete({
+        system:
+          'Write one concise 2-sentence Ethiopian menu description without health claims.',
+        user: `Dish: ${dish.name}, Price: ETB ${(dish.priceSantim / 100).toFixed(2)}`,
+        maxTokens: 100,
+      });
+      chunks.push(res.text);
+    }
+
+    const draft = chunks.join('').trim();
+    this.draftCache.set(dish.id, draft);
+    return {
+      dishId: dish.id,
+      draft,
+      cached: false,
+      label: 'Suggested description — please review',
+      chunks,
+    };
+  }
+
+  private toView(d: Dish): DishView {
+    return {
+      id: d.id,
+      restaurantId: d.restaurantId,
+      name: d.name,
+      priceSantim: d.priceSantim,
+      imageUrl: d.imageKey ? this.storage.urlFor(d.imageKey) : null,
+      thumbUrl: d.thumbKey ? this.storage.urlFor(d.thumbKey) : null,
+    };
+  }
+}
