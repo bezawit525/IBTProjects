@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Addis Eats — Live Orders Test Harness</title>
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; background: #0f172a; color: #f8fafc; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .card { background: #1e293b; padding: 16px; border-radius: 8px; }
+      input, button, select { padding: 8px; margin: 4px 0; width: 100%; box-sizing: border-box; }
+      pre { background: #020617; padding: 12px; border-radius: 6px; overflow: auto; max-height: 320px; }
+    </style>
+  </head>
+  <body>
+    <h1>Addis Eats — Live Order Watcher (Day 66)</h1>
+    <div class="grid">
+      <div class="card">
+        <h2>Pane 1: Watch Order Socket</h2>
+        <input id="token" placeholder="Paste JWT access token" />
+        <input id="orderId" type="number" value="1" placeholder="Order ID" />
+        <button id="connectBtn">Connect &amp; Watch Order</button>
+        <pre id="socketLog"></pre>
+      </div>
+      <div class="card">
+        <h2>Pane 2: Trigger Status Update (HTTP PATCH)</h2>
+        <input id="actorToken" placeholder="Staff/Restaurant/Courier token" />
+        <select id="nextStatus">
+          <option value="PREPARING">PREPARING</option>
+          <option value="ON_THE_WAY">ON_THE_WAY</option>
+          <option value="DELIVERED">DELIVERED</option>
+        </select>
+        <button id="patchBtn">Send PATCH /orders/:id/status</button>
+        <pre id="httpLog"></pre>
+      </div>
+    </div>
+    <script>
+      const socketLog = (msg) => { document.getElementById('socketLog').textContent += msg + '\n'; };
+      const httpLog = (msg) => { document.getElementById('httpLog').textContent += msg + '\n'; };
+      let socket = null;
+
+      async function refetchOrder(orderId, token) {
+        const res = await fetch('/api/v1/orders/' + orderId, {
+          headers: { Authorization: 'Bearer ' + token },
+        });
+        const data = await res.json();
+        socketLog('REST catch-up -> ' + JSON.stringify(data));
+      }
+
+      document.getElementById('connectBtn').onclick = () => {
+        const token = document.getElementById('token').value.trim();
+        const orderId = Number(document.getElementById('orderId').value);
+        if (socket) socket.disconnect();
+        socket = io('/orders', { auth: { token } });
+        socket.on('connect', async () => {
+          socketLog('connected ' + socket.id);
+          socket.emit('watchOrder', { orderId }, (ack) => socketLog('ack -> ' + JSON.stringify(ack)));
+          await refetchOrder(orderId, token);
+        });
+        socket.on('order.status', (ev) => socketLog('STATUS ' + JSON.stringify(ev)));
+        socket.on('order.created', (ev) => socketLog('CREATED ' + JSON.stringify(ev)));
+        socket.on('exception', (err) => socketLog('EXCEPTION ' + JSON.stringify(err)));
+        socket.on('disconnect', (reason) => socketLog('disconnected ' + reason));
+      };
+
+      document.getElementById('patchBtn').onclick = async () => {
+        const token = document.getElementById('actorToken').value.trim();
+        const orderId = Number(document.getElementById('orderId').value);
+        const status = document.getElementById('nextStatus').value;
+        const res = await fetch('/api/v1/orders/' + orderId + '/status', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ status }),
+        });
+        httpLog(res.status + ' ' + await res.text());
+      };
+    </script>
+  </body>
+</html>
