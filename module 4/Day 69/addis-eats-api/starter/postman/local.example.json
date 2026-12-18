@@ -1,0 +1,9 @@
+{
+  "name": "Local Example",
+  "values": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "enabled": true },
+    { "key": "almazToken", "value": "", "enabled": true },
+    { "key": "dawitToken", "value": "", "enabled": true },
+    { "key": "staffToken", "value": "", "enabled": true }
+  ]
+}
