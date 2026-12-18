@@ -1,0 +1,1675 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "HealthController_health_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Service is healthy"
+          }
+        },
+        "summary": "Health check for load balancers (unthrottled)",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "AuthController_register_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User created (password hash excluded)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email already registered"
+          },
+          "429": {
+            "description": "Too many registration attempts"
+          }
+        },
+        "summary": "Register a new customer account (strict rate limit)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Access and refresh token pair",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPairDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials"
+          },
+          "429": {
+            "description": "Too many login attempts"
+          }
+        },
+        "summary": "Authenticate with email and password (5 per 15m)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fresh access and refresh tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPairDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid refresh token"
+          },
+          "429": {
+            "description": "Too many refresh attempts"
+          }
+        },
+        "summary": "Rotate refresh token and issue a fresh token pair",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "AuthController_me_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Authenticated user identity"
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Return the authenticated caller from req.user",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout_v1",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Refresh token cleared"
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke the caller refresh token hash",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/restaurants": {
+      "get": {
+        "operationId": "RestaurantsController_findAll_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20,
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated restaurants, including kitchens that are currently closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedRestaurantsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid pagination query parameters"
+          }
+        },
+        "summary": "List restaurants (paginated)",
+        "tags": [
+          "restaurants"
+        ]
+      }
+    },
+    "/api/v1/restaurants/{id}": {
+      "get": {
+        "operationId": "RestaurantsController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Restaurant details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestaurantViewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Non-integer restaurant id"
+          },
+          "404": {
+            "description": "Restaurant does not exist"
+          }
+        },
+        "summary": "Get one restaurant by id",
+        "tags": [
+          "restaurants"
+        ]
+      }
+    },
+    "/api/v1/restaurants/{id}/dishes": {
+      "get": {
+        "operationId": "RestaurantsController_findDishes_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20,
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated restaurant menu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedDishesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid id or pagination parameters"
+          },
+          "404": {
+            "description": "Restaurant does not exist"
+          }
+        },
+        "summary": "List dishes for a restaurant (paginated)",
+        "tags": [
+          "restaurants"
+        ]
+      }
+    },
+    "/api/v1/restaurants/{id}/image": {
+      "post": {
+        "operationId": "RestaurantsController_uploadImage_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "WebP full & thumbnail keys generated and stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredImageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token"
+          },
+          "403": {
+            "description": "Insufficient role or not own restaurant"
+          },
+          "404": {
+            "description": "Restaurant does not exist"
+          },
+          "413": {
+            "description": "Image exceeds 2 MB limit"
+          },
+          "422": {
+            "description": "Invalid or corrupt image bytes"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload and re-encode a restaurant cover image (max 2 MB)",
+        "tags": [
+          "restaurants"
+        ]
+      }
+    },
+    "/api/v1/dishes": {
+      "get": {
+        "operationId": "DishesController_findAll_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20,
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated menu items with prices in santim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedDishesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid restaurantId or pagination parameters"
+          }
+        },
+        "summary": "List dishes, paginated and optionally filtered by restaurant",
+        "tags": [
+          "dishes"
+        ]
+      }
+    },
+    "/api/v1/dishes/{id}": {
+      "get": {
+        "operationId": "DishesController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dish details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DishViewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Non-integer dish id"
+          },
+          "404": {
+            "description": "Dish does not exist"
+          }
+        },
+        "summary": "Get one dish by id",
+        "tags": [
+          "dishes"
+        ]
+      },
+      "patch": {
+        "operationId": "DishesController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDishDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dish updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DishViewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid payload or forbidden field (e.g. restaurantId)"
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token"
+          },
+          "403": {
+            "description": "Restaurant may only edit dishes on its own menu"
+          },
+          "404": {
+            "description": "Dish does not exist"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a dish on the restaurant own menu",
+        "tags": [
+          "dishes"
+        ]
+      }
+    },
+    "/api/v1/dishes/{id}/image": {
+      "post": {
+        "operationId": "DishesController_uploadImage_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "WebP full & thumbnail keys generated and stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredImageDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Restaurant may only upload images for dishes on its own menu"
+          },
+          "413": {
+            "description": "Image exceeds 2 MB limit"
+          },
+          "422": {
+            "description": "Invalid or corrupt image bytes"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload and re-encode a dish photograph (max 2 MB)",
+        "tags": [
+          "dishes"
+        ]
+      }
+    },
+    "/api/v1/dishes/{id}/description/draft": {
+      "post": {
+        "operationId": "DishesController_draftDescription_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Draft description generated or cached"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate a cached human-reviewed menu description draft (never auto-saved)",
+        "tags": [
+          "dishes"
+        ]
+      }
+    },
+    "/api/v1/orders": {
+      "get": {
+        "operationId": "OrdersController_findAll_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20,
+              "type": "object"
+            }
+          },
+          {
+            "name": "area",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Bole",
+              "type": "string",
+              "enum": [
+                "Bole",
+                "Piassa",
+                "Megenagna",
+                "Kazanchis"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated orders scoped to the caller role/ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedOrdersDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filter or pagination query"
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token"
+          },
+          "403": {
+            "description": "Insufficient role"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List orders visible to the caller, paginated and newest first",
+        "tags": [
+          "orders"
+        ]
+      },
+      "post": {
+        "operationId": "OrdersController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Order created; total computed from menu prices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "DTO validation failed or dish id is invalid"
+          },
+          "403": {
+            "description": "Insufficient role"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Place an order from menu dish ids and quantities",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/v1/orders/slow": {
+      "get": {
+        "operationId": "OrdersController_slow_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Slow response when timeout is disabled"
+          },
+          "409": {
+            "description": "Request exceeded five seconds"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Demonstrate request timeout handling",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/v1/orders/staff-only": {
+      "get": {
+        "operationId": "OrdersController_staffOnly_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Staff access granted"
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token"
+          },
+          "403": {
+            "description": "Insufficient role"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check staff-only access",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/v1/orders/{id}": {
+      "get": {
+        "operationId": "OrdersController_findOne_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Order does not exist or not visible to caller"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get one order by id (enforces OrderPolicy read)",
+        "tags": [
+          "orders"
+        ]
+      },
+      "delete": {
+        "operationId": "OrdersController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Order deleted"
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token"
+          },
+          "403": {
+            "description": "Insufficient role"
+          },
+          "404": {
+            "description": "Order does not exist"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an order (staff only)",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/v1/orders/{id}/cancel": {
+      "post": {
+        "operationId": "OrdersController_cancel_v1",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Order cancelled"
+          },
+          "403": {
+            "description": "Order cannot be cancelled in current state"
+          },
+          "404": {
+            "description": "Order does not exist or not visible to caller"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel own PENDING order (enforces OrderPolicy cancel)",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/v1/orders/{id}/status": {
+      "patch": {
+        "operationId": "OrdersController_updateStatus_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Action not allowed for caller role/state"
+          },
+          "404": {
+            "description": "Order does not exist or not visible to caller"
+          },
+          "409": {
+            "description": "Status transition is not allowed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Advance an order through its allowed status transitions",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/v1/support-messages": {
+      "post": {
+        "operationId": "SupportController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSupportMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Support message accepted for triage"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit a support message; returns 201 immediately while triage runs off the request path",
+        "tags": [
+          "support-messages"
+        ]
+      }
+    },
+    "/api/v1/support-messages/{id}": {
+      "get": {
+        "operationId": "SupportController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Support message details"
+          },
+          "404": {
+            "description": "Support message not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a support message and its triage status",
+        "tags": [
+          "support-messages"
+        ]
+      }
+    },
+    "/api/v1/reports/blocking": {
+      "get": {
+        "operationId": "ReportsController_blocking_v1",
+        "parameters": [
+          {
+            "name": "ms",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rows",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Blocking report metrics returned"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Deliberately CPU-blocking route to contrast event-loop lag against worker_threads",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/csv-worker": {
+      "get": {
+        "operationId": "ReportsController_csvWorker_v1",
+        "parameters": [
+          {
+            "name": "rows",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV generated in background thread"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate heavy monthly CSV in a worker_threads Worker without blocking the loop",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/loop-lag": {
+      "get": {
+        "operationId": "ReportsController_loopLag_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Inspect current event-loop delay histogram stats",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/maintenance/sweep-orphans": {
+      "post": {
+        "operationId": "MaintenanceController_triggerSweep_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Orphan sweep job queued"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enqueue orphan file sweep job (staff only)",
+        "tags": [
+          "maintenance"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Addis Eats API",
+    "description": "Food delivery backend for Addis Ababa. Money is integer whole santim (100 santim = 1 ETB); TeleBirr phone numbers use 09xxxxxxxx or +2519xxxxxxxx. Order totals and unit prices are computed and snapshotted on the server.",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "auth",
+      "description": "Registration, login, JWT rotation, identity and logout"
+    },
+    {
+      "name": "health",
+      "description": "Load balancer health probe"
+    },
+    {
+      "name": "restaurants",
+      "description": "Kitchens, menus and cover image uploads"
+    },
+    {
+      "name": "dishes",
+      "description": "Menu items, edits, photographs and AI description drafts"
+    },
+    {
+      "name": "orders",
+      "description": "Customer ordering, state transitions and access-scoped reads"
+    },
+    {
+      "name": "support-messages",
+      "description": "Customer support submissions and async AI triage"
+    },
+    {
+      "name": "reports",
+      "description": "Operational event-loop and worker_threads CSV reporting"
+    },
+    {
+      "name": "maintenance",
+      "description": "Scheduled and staff-triggered storage maintenance"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "hana@example.et"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "example": "StrongPass123!"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "UserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "email": {
+            "type": "string",
+            "example": "almaz@example.et"
+          },
+          "roles": {
+            "example": [
+              "customer"
+            ],
+            "type": "array",
+            "items": {
+              "type": "array"
+            }
+          },
+          "restaurantId": {
+            "type": "number",
+            "example": 1
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "roles"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "almaz@example.et"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "example": "password123"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "TokenPairDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "Short-lived Bearer access token (15m)"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Long-lived refresh token (7d), rotated on each refresh"
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken"
+        ]
+      },
+      "RefreshDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "description": "Valid refresh JWT issued on login or previous refresh"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "RestaurantViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Habesha 2000"
+          },
+          "area": {
+            "type": "string",
+            "example": "Bole",
+            "enum": [
+              "Bole",
+              "Piassa",
+              "Megenagna",
+              "Kazanchis"
+            ]
+          },
+          "isOpen": {
+            "type": "boolean",
+            "example": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "/static/restaurants/example.webp"
+          },
+          "thumbUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "/static/restaurants/example-thumb.webp"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "area",
+          "isOpen"
+        ]
+      },
+      "PaginatedRestaurantsDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestaurantViewDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 4
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "example": 20
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "DishViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "restaurantId": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Kitfo"
+          },
+          "priceSantim": {
+            "type": "number",
+            "example": 35000,
+            "description": "Whole santim; 35000 = 350 ETB"
+          },
+          "available": {
+            "type": "boolean",
+            "example": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "thumbUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "restaurantId",
+          "name",
+          "priceSantim",
+          "available"
+        ]
+      },
+      "PaginatedDishesDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DishViewDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 2
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "example": 20
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "StoredImageDto": {
+        "type": "object",
+        "properties": {
+          "imageKey": {
+            "type": "string",
+            "example": "dishes/uuid-jpg.webp"
+          },
+          "thumbKey": {
+            "type": "string",
+            "example": "dishes/uuid-jpg-thumb.webp"
+          },
+          "imageUrl": {
+            "type": "string",
+            "example": "/static/dishes/uuid-jpg.webp"
+          },
+          "thumbUrl": {
+            "type": "string",
+            "example": "/static/dishes/uuid-jpg-thumb.webp"
+          }
+        },
+        "required": [
+          "imageKey",
+          "thumbKey",
+          "imageUrl",
+          "thumbUrl"
+        ]
+      },
+      "UpdateDishDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "example": "Special Kitfo"
+          },
+          "priceSantim": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 10000000,
+            "example": 38000
+          },
+          "available": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "OrderLineResponseDto": {
+        "type": "object",
+        "properties": {
+          "dishId": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Kitfo"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 2
+          },
+          "unitPriceSantim": {
+            "type": "number",
+            "example": 35000,
+            "description": "Unit price locked at order creation in integer santim"
+          }
+        },
+        "required": [
+          "dishId",
+          "name",
+          "quantity",
+          "unitPriceSantim"
+        ]
+      },
+      "OrderResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "customerId": {
+            "type": "number",
+            "example": 1
+          },
+          "restaurantId": {
+            "type": "number",
+            "example": 1
+          },
+          "courierId": {
+            "type": "number",
+            "example": 3
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Almaz"
+          },
+          "area": {
+            "type": "string",
+            "example": "Bole"
+          },
+          "status": {
+            "type": "string",
+            "example": "PENDING"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderLineResponseDto"
+            }
+          },
+          "totalSantim": {
+            "type": "number",
+            "example": 35000,
+            "description": "Whole santim; 35000 = 350 ETB"
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "restaurantId",
+          "customerName",
+          "area",
+          "status",
+          "lines",
+          "totalSantim"
+        ]
+      },
+      "PaginatedOrdersDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderResponseDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 4
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "example": 20
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "OrderLineDto": {
+        "type": "object",
+        "properties": {
+          "dishId": {
+            "type": "number",
+            "minimum": 1,
+            "example": 1,
+            "description": "Menu dish id"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20,
+            "example": 2
+          }
+        },
+        "required": [
+          "dishId",
+          "quantity"
+        ]
+      },
+      "CreateOrderDto": {
+        "type": "object",
+        "properties": {
+          "customerName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "example": "Almaz"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "Bole",
+              "Piassa",
+              "Megenagna",
+              "Kazanchis"
+            ],
+            "example": "Bole"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^(?:\\+251|0)9\\d{8}$",
+            "example": "0912345678"
+          },
+          "lines": {
+            "minItems": 1,
+            "example": [
+              {
+                "dishId": 1,
+                "quantity": 1
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderLineDto"
+            }
+          }
+        },
+        "required": [
+          "area",
+          "lines"
+        ]
+      },
+      "UpdateStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "PENDING",
+              "PREPARING",
+              "ON_THE_WAY",
+              "DELIVERED",
+              "CANCELLED"
+            ],
+            "type": "string",
+            "example": "DELIVERED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "CreateSupportMessageDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 2000,
+            "example": "My order #102 arrived cold after 70 minutes."
+          },
+          "orderId": {
+            "type": "number",
+            "minimum": 1,
+            "example": 102
+          },
+          "customerName": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Almaz Tesfaye"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40,
+            "example": "+251911223344"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    }
+  }
+}

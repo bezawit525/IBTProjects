@@ -1,0 +1,28 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testRegex": ".e2e-spec.ts$",
+  "moduleNameMapper": {
+    "^(\\.{1,2}/.*)\\.js$": "$1",
+    "^@nestjs/common/interfaces$": "<rootDir>/../node_modules/@nestjs/common/interfaces/index.js"
+  },
+  "transform": {
+    "^.+\\.ts$": [
+      "ts-jest",
+      {
+        "tsconfig": {
+          "allowJs": true,
+          "module": "CommonJS",
+          "moduleResolution": "node",
+          "resolvePackageJsonExports": false,
+          "ignoreDeprecations": "6.0"
+        }
+      }
+    ],
+    "^.+\\.js$": "<rootDir>/cjs-transformer.cjs"
+  },
+  "transformIgnorePatterns": [
+    "node_modules[/\\\\](?!(@nestjs|file-type|strtok3|token-types|peek-readable|uint8array-extras|@borewit|@tokenizer|ieee754|load-esm)[/\\\\])"
+  ]
+}
