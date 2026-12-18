@@ -1,0 +1,28 @@
+{{> header }}
+<h1 style="margin:0 0 12px 0;font-size:22px;line-height:28px;color:#0f2b5b;">Your order is confirmed</h1>
+<p style="margin:0 0 10px 0;font-size:15px;line-height:22px;">Selam {{customer}},</p>
+<p style="margin:0 0 18px 0;font-size:15px;line-height:22px;">{{restaurantName}} has your order and is preparing it now.</p>
+
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;margin:0 0 18px 0;">
+  {{#each lines}}
+  <tr>
+    <td style="padding:8px 0;border-bottom:1px solid #e5e7eb;font-size:14px;">{{quantity}} × {{name}}</td>
+    <td align="right" style="padding:8px 0;border-bottom:1px solid #e5e7eb;font-size:14px;">{{formatEtb priceSantim}}</td>
+  </tr>
+  {{/each}}
+  <tr>
+    <td style="padding:12px 0 4px 0;font-size:15px;"><strong>Total</strong></td>
+    <td align="right" style="padding:12px 0 4px 0;font-size:15px;"><strong>{{formatEtb totalSantim}}</strong></td>
+  </tr>
+</table>
+
+<p style="margin:0 0 18px 0;font-size:14px;color:#374151;">Delivering to {{area}}. Order #{{id}}.</p>
+
+<table role="presentation" cellspacing="0" cellpadding="0" border="0">
+  <tr>
+    <td style="background-color:#0f2b5b;border-radius:6px;">
+      <a href="{{appUrl}}/orders/{{id}}" style="display:inline-block;padding:12px 20px;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;">Track this order</a>
+    </td>
+  </tr>
+</table>
+{{> footer }}

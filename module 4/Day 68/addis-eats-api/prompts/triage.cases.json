@@ -1,0 +1,122 @@
+[
+  {
+    "id": "TC-01",
+    "text": "My order #1042 never arrived even though the app says delivered.",
+    "expectedCategory": "DELIVERY_FAILURE",
+    "language": "en"
+  },
+  {
+    "id": "TC-02",
+    "text": "The courier has been stuck two kilometers away for 50 minutes and my dinner is still not here.",
+    "expectedCategory": "DELIVERY_FAILURE",
+    "language": "en"
+  },
+  {
+    "id": "TC-03",
+    "text": "Driver dropped the bag at the wrong gate and hung up the phone.",
+    "expectedCategory": "DELIVERY_FAILURE",
+    "language": "en"
+  },
+  {
+    "id": "TC-04",
+    "text": "የኔ ምግብ እስካሁን አልደረሰም፣ ሹፌሩ አይመልስም።",
+    "expectedCategory": "DELIVERY_FAILURE",
+    "language": "am"
+  },
+  {
+    "id": "TC-05",
+    "text": "The kitfo tasted sour and smelled off when I opened the container.",
+    "expectedCategory": "FOOD_QUALITY",
+    "language": "en"
+  },
+  {
+    "id": "TC-06",
+    "text": "Restaurant sent shiro instead of doro wat and forgot the extra injera.",
+    "expectedCategory": "FOOD_QUALITY",
+    "language": "en"
+  },
+  {
+    "id": "TC-07",
+    "text": "The fries were burnt black and completely inedible.",
+    "expectedCategory": "FOOD_QUALITY",
+    "language": "en"
+  },
+  {
+    "id": "TC-08",
+    "text": "ምግቡ ተቃጥሏል እና ትክክለኛው ትዕዛዝ አይደለም።",
+    "expectedCategory": "FOOD_QUALITY",
+    "language": "am"
+  },
+  {
+    "id": "TC-09",
+    "text": "Telebirr deducted 850 birr twice for the same checkout.",
+    "expectedCategory": "PAYMENT",
+    "language": "en"
+  },
+  {
+    "id": "TC-10",
+    "text": "My card payment failed after charging my bank account and no order was created.",
+    "expectedCategory": "PAYMENT",
+    "language": "en"
+  },
+  {
+    "id": "TC-11",
+    "text": "Waiting five days for my cancelled order refund to arrive back on Chapa.",
+    "expectedCategory": "PAYMENT",
+    "language": "en"
+  },
+  {
+    "id": "TC-12",
+    "text": "በቴሌብር ሁለት ጊዜ ተከፍሎብኛል፣ ገንዘቤን መልሱልኝ።",
+    "expectedCategory": "PAYMENT",
+    "language": "am"
+  },
+  {
+    "id": "TC-13",
+    "text": "I cannot log in because the SMS OTP verification code never arrives.",
+    "expectedCategory": "ACCOUNT",
+    "language": "en"
+  },
+  {
+    "id": "TC-14",
+    "text": "Password reset link expired immediately and my account says locked.",
+    "expectedCategory": "ACCOUNT",
+    "language": "en"
+  },
+  {
+    "id": "TC-15",
+    "text": "Please help me update my saved email address on my profile.",
+    "expectedCategory": "ACCOUNT",
+    "language": "en"
+  },
+  {
+    "id": "TC-16",
+    "text": "መለያዬ ተዘግቷል እና የይለፍ ቃል መቀየር አልቻልኩም።",
+    "expectedCategory": "ACCOUNT",
+    "language": "am"
+  },
+  {
+    "id": "TC-17",
+    "text": "What time does Yod Abyssinia kitchen open on Ethiopian holidays?",
+    "expectedCategory": "OTHER",
+    "language": "en"
+  },
+  {
+    "id": "TC-18",
+    "text": "I run a bakery in Bole and want to partner with Addis Eats as a vendor.",
+    "expectedCategory": "OTHER",
+    "language": "en"
+  },
+  {
+    "id": "TC-19",
+    "text": "Thanks for the great service this week, the app is very smooth.",
+    "expectedCategory": "OTHER",
+    "language": "en"
+  },
+  {
+    "id": "TC-20",
+    "text": "ምግብ ቤታችሁ በበዓል ቀን ስንት ሰዓት ይከፈታል?",
+    "expectedCategory": "OTHER",
+    "language": "am"
+  }
+]
