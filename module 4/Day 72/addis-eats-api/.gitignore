@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.env
+tmp/
+uploads/
+reports/
+postman/*.postman_environment.json
+*.log
