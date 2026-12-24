@@ -25,7 +25,7 @@ function selectFields(rows: Dish[], fields?: string[]): Dish[] {
   if (!fields?.length) return rows;
   return rows.map((row) => Object.fromEntries(
     fields.filter((field) => field in row).map((field) => [field, row[field as keyof Dish]]),
-  ) as Dish);
+  ) as unknown as Dish);
 }
 
 export class DishesService {
