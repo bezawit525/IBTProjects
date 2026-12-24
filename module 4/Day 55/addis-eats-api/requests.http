@@ -21,6 +21,25 @@ Content-Type: application/json
   "area": "Kazanchis"
 }
 
+### Create restaurant with invalid area should return 400
+POST {{host}}/restaurants
+Content-Type: application/json
+
+{
+  "name": "X",
+  "area": "Adama"
+}
+
+### Create restaurant with unknown field should strip it and return 201
+POST {{host}}/restaurants
+Content-Type: application/json
+
+{
+  "name": "Y",
+  "area": "Bole",
+  "hacked": true
+}
+
 ### List all dishes
 GET {{host}}/dishes
 

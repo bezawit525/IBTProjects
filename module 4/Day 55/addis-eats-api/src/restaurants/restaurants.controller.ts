@@ -12,7 +12,10 @@ import {
 import { RestaurantsService } from './restaurants.service';
 import { RestaurantNotFoundError } from './restaurant.errors';
 import { CreateRestaurantDto } from './dto/create-restaurant.dto';
-import type { Area } from './restaurant.types';
+import { AREAS, type Area } from './restaurant.types';
+
+const isArea = (value: string): value is Area =>
+  AREAS.some((item) => item === value);
 
 @Controller('restaurants')
 export class RestaurantsController {
@@ -20,10 +23,10 @@ export class RestaurantsController {
 
   @Get()
   findAll(@Query('area') area?: string) {
-    if (area !== undefined && !['Bole', 'Kazanchis', 'Piassa', 'Megenagna'].includes(area)) {
-      throw new BadRequestException('area must be one of Bole, Kazanchis, Piassa, Megenagna');
+    if (area !== undefined && !isArea(area)) {
+      throw new BadRequestException(`area must be one of ${AREAS.join(', ')}`);
     }
-    return this.restaurants.findAll(area as Area | undefined);
+    return this.restaurants.findAll(area);
   }
 
   @Get(':id')
