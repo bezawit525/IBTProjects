@@ -8,11 +8,12 @@ export const loggerConfig: Params = {
       const incoming = req.headers['x-request-id'];
       return (Array.isArray(incoming) ? incoming[0] : incoming) || randomUUID();
     },
-    customProps: (req) => ({ requestId: req.id, phone: (req as typeof req & { body?: { phone?: string } }).body?.phone }),
+    customProps: (req) => ({ requestId: req.id }),
     redact: {
       paths: [
         'req.headers.authorization',
         "req.headers['x-api-key']",
+        'req.body.password',
         'req.body.phone',
         'phone',
         'req.body.teleBirrPhone',

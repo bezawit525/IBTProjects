@@ -23,7 +23,9 @@ async function bootstrap() {
     .addApiKey({ type: 'apiKey', name: 'x-api-key', in: 'header' }, 'api-key')
     .build();
   const document = SwaggerModule.createDocument(app, config);
-  writeFileSync('openapi.json', JSON.stringify(document, null, 2));
+  if (process.env.EXPORT_OPENAPI === 'true') {
+    writeFileSync('openapi.json', JSON.stringify(document, null, 2));
+  }
   if (process.env.NODE_ENV !== 'production') {
     SwaggerModule.setup('docs', app, document, { swaggerOptions: { persistAuthorization: true } });
   }
