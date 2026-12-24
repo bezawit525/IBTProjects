@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { OrderNotFoundError } from './order.errors';
 import { ORDER_REPOSITORY } from './order.constants';
 import type { CreateOrderDto } from './dto/create-order.dto';
-import type { Order } from './order.types';
+import type { Area, Order } from './order.types';
 import type { OrderRepository } from './order.repository';
 
 @Injectable()
@@ -44,5 +44,18 @@ export class OrderService {
     };
 
     return this.repo.save(order);
+  }
+
+  feesByArea(): Record<Area, number> {
+    return {
+      Bole: 4000,
+      Piassa: 6000,
+      Megenagna: 6000,
+      Kazanchis: 6000,
+    };
+  }
+
+  summarise<K extends keyof Order>(key: K): Order[K][] {
+    return this.repo.all().map((order) => order[key]);
   }
 }

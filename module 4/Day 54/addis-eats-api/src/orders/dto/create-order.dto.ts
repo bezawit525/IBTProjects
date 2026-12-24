@@ -6,13 +6,13 @@ import {
   Matches,
   Min,
 } from 'class-validator';
-import type { Area } from '../order.types';
+import { AREAS, type Area } from '../order.types';
 
 export class CreateOrderDto {
   @IsString()
   customer!: string;
 
-  @IsIn(['Bole', 'Piassa', 'Megenagna', 'Kazanchis'])
+  @IsIn([...AREAS])
   area!: Area;
 
   @IsInt()
@@ -20,7 +20,7 @@ export class CreateOrderDto {
   totalSantim!: number;
 
   @IsOptional()
-  @Matches(/^09\d{8}$/, {
+  @Matches(/^(?:\+251|0)9\d{8}$/, {
     message: 'phone must be a valid TeleBirr number',
   })
   phone?: string;
