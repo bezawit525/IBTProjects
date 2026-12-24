@@ -2,7 +2,7 @@ import {Type} from 'class-transformer';
 import {ArrayNotEmpty,IsArray,IsBoolean,IsDate,IsInt,IsString,Length,Min,Max,Validate,ValidateNested,ValidateIf,IsIn} from 'class-validator';
 import {IsTeleBirrNumber} from '../../common/validators/is-telebirr-number.validator.js';
 import {IsSantimConstraint} from '../../common/validators/is-santim.constraint.js';
-import {AREAS} from '../order.types.js';
+import {AREAS} from '../../restaurants/restaurant.types.js';
 import {ScheduledNeedsTime} from '../../common/validators/scheduled-needs-time.constraint.js';
 export class OrderLineDto {
  @IsInt() @Min(1) dishId!:number;
