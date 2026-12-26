@@ -229,11 +229,11 @@ Full 14-module dependency graph and file inventory are documented in [docs/archi
 
 ## 7 Known divergences
 
-| # | Divergence Observed in Current Code | Impacted Files | Scheduled Fix |
-|---|---|---|---|
-| 1 | `GET /api/v1/restaurants/:id/dishes` returns a hardcoded 2-dish object instead of querying `DishesService` and paginating | `src/restaurants/restaurants.service.ts` | Day 72 |
-| 2 | Collection endpoints (`GET /restaurants`, `GET /dishes`, `GET /orders`) return bare arrays instead of `Page<T>` (`{ items, total, page, pageSize }`) | `restaurants`, `dishes`, `orders` controllers & services | Day 72 |
-| 3 | `Order` and `ORDER_SEED` carry decimal `price`/`total` fields; `OrderLine` does not capture immutable `unitPriceSantim`; `Dish` lacks `available` flag | `src/orders/order.types.ts`, `orders.service.ts`, `orders.seed.ts`, `src/dishes/dish.types.ts` | Day 72 |
-| 4 | `OrdersService.updateStatus` uses inline conditionals and an incomplete 5-entry `allowed` map (omits `ON_THE_WAY -> CANCELLED` by `staff`) without a 25-pair transition matrix spec | `src/orders/orders.service.ts`, `src/common/policies/order.policy.ts` | Day 72 |
-| 5 | Domain events (`order.status.changed`, `dish.updated`) are not cleanly routed to a dedicated `NotificationsListener` and room-targeted `RestaurantsGateway`; 45-cell AuthZ matrix & attacks 11-13 not yet audited | `src/orders/*`, `src/dishes/*`, `src/restaurants/*`, `src/notifications/*` | Day 73 |
-| 6 | Swagger DTO response types/examples and `docs:export` script are incomplete, and queued jobs do not carry `reqId` for single-ID HTTP-to-worker log correlation | `src/**/*.dto.ts`, `src/main.ts`, `src/queue/*`, `package.json` | Day 74 |
+| # | Date | Divergence Observed in Current Code | Impacted Files | Scheduled Fix |
+|---|---|---|---|---|
+| 1 | 2026-12-15 | `GET /api/v1/restaurants/:id/dishes` returns a hardcoded 2-dish object instead of querying `DishesService` and paginating | `src/restaurants/restaurants.service.ts` | Day 72 |
+| 2 | 2026-12-15 | Collection endpoints (`GET /restaurants`, `GET /dishes`, `GET /orders`) return bare arrays instead of `Page<T>` (`{ items, total, page, pageSize }`) | `restaurants`, `dishes`, `orders` controllers & services | Day 72 |
+| 3 | 2026-12-15 | `Order` and `ORDER_SEED` carry decimal `price`/`total` fields; `OrderLine` does not capture immutable `unitPriceSantim`; `Dish` lacks `available` flag | `src/orders/order.types.ts`, `orders.service.ts`, `orders.seed.ts`, `src/dishes/dish.types.ts` | Day 72 |
+| 4 | 2026-12-15 | `OrdersService.updateStatus` uses inline conditionals and an incomplete 5-entry `allowed` map (omits `ON_THE_WAY -> CANCELLED` by `staff`) without a 25-pair transition matrix spec | `src/orders/orders.service.ts`, `src/common/policies/order.policy.ts` | Day 72 |
+| 5 | 2026-12-15 | Domain events (`order.status.changed`, `dish.updated`) are not cleanly routed to a dedicated `NotificationsListener` and room-targeted `RestaurantsGateway`; 45-cell AuthZ matrix & attacks 11-13 not yet audited | `src/orders/*`, `src/dishes/*`, `src/restaurants/*`, `src/notifications/*` | Day 73 |
+| 6 | 2026-12-15 | Swagger DTO response types/examples and `docs:export` script are incomplete, and queued jobs do not carry `reqId` for single-ID HTTP-to-worker log correlation | `src/**/*.dto.ts`, `src/main.ts`, `src/queue/*`, `package.json` | Day 74 |
