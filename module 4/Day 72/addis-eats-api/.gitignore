@@ -4,6 +4,6 @@ coverage/
 .env
 tmp/
 uploads/
-reports/
+/reports/
 postman/*.postman_environment.json
 *.log
