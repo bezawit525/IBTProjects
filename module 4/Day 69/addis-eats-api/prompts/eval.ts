@@ -52,15 +52,20 @@ export async function runPromptEval(): Promise<{
   return { passed, total: cases.length, accuracy, failures };
 }
 
-if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, '/')}`) {
-  const report = await runPromptEval();
-  console.log(
-    `Prompt eval score: ${report.passed}/${report.total} (${report.accuracy.toFixed(1)}%)`,
-  );
-  if (report.failures.length > 0) {
-    console.log('Failures:', report.failures);
-  }
-  if (report.accuracy <= 80) {
-    process.exitCode = 1;
-  }
+if (
+  typeof require !== 'undefined' &&
+  typeof module !== 'undefined' &&
+  require.main === module
+) {
+  void runPromptEval().then((report) => {
+    console.log(
+      `Prompt eval score: ${report.passed}/${report.total} (${report.accuracy.toFixed(1)}%)`,
+    );
+    if (report.failures.length > 0) {
+      console.log('Failures:', report.failures);
+    }
+    if (report.accuracy <= 80) {
+      process.exitCode = 1;
+    }
+  });
 }

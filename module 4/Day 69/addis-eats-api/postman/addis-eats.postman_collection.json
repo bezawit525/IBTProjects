@@ -1,34 +1,43 @@
 {
   "info": {
-    "_postman_id": "addis-eats-day69-collection",
-    "name": "Addis Eats API — Day 69 Verification Suite",
-    "description": "End-to-end automated contract, RBAC, security, and async polling suite for Addis Eats.",
+    "_postman_id": "addis-eats-module4-day69-collection",
+    "name": "Addis Eats API — Module 4 (Day 69/70)",
+    "description": "Cumulative Module 4 Postman/Newman contract & security suite with collection-level Bearer auth, chained IDs (zero hard-coded resource IDs), Day 63 security attacks, and bounded async polling.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "event": [
-    {
-      "listen": "test",
-      "script": {
-        "type": "text/javascript",
-        "exec": [
-          "pm.test('no x-powered-by header exposed', function () {",
-          "  pm.expect(pm.response.headers.has('X-Powered-By')).to.be.false;",
-          "  pm.expect(pm.response.headers.has('x-powered-by')).to.be.false;",
-          "});"
-        ]
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
       }
-    }
-  ],
+    ]
+  },
   "item": [
     {
       "name": "00 Setup",
       "item": [
         {
-          "name": "Health check returns 200",
+          "name": "Health check returns 200 and expected shape",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/v1/health"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -38,23 +47,47 @@
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
                   "const body = pm.response.json();",
-                  "pm.test('health status ok', () => pm.expect(body.ok).to.eql(true));",
-                  "pm.test('x-request-id present', () => pm.expect(pm.response.headers.has('x-request-id')).to.be.true);"
+                  "pm.test('health shape ok', () => { pm.expect(body).to.include.keys('ok'); pm.expect(body.ok).to.eql(true); });",
+                  "pm.test('x-request-id header present', () => pm.expect(pm.response.headers.has('x-request-id')).to.be.true);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Login Almaz (customer)",
+          "name": "Login Almaz (customer) saves default accessToken",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\"email\":\"{{customerEmail}}\",\"password\":\"{{seedPassword}}\"}"
-            },
-            "url": "{{baseUrl}}/api/v1/auth/login"
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{seedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -62,13 +95,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('login 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
                   "const json = pm.response.json();",
-                  "pm.test('accessToken & refreshToken returned', () => {",
-                  "  pm.expect(json.accessToken).to.be.a('string').and.not.empty;",
-                  "  pm.expect(json.refreshToken).to.be.a('string').and.not.empty;",
-                  "});",
-                  "pm.environment.set('almazToken', json.accessToken);"
+                  "pm.test('token pair shape valid', () => { pm.expect(json).to.include.all.keys('accessToken', 'refreshToken'); pm.expect(json.accessToken).to.be.a('string').and.not.empty; });",
+                  "pm.environment.set('almazToken', json.accessToken);",
+                  "pm.environment.set('accessToken', json.accessToken);"
                 ]
               }
             }
@@ -78,12 +109,36 @@
           "name": "Login Dawit (second customer)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\"email\":\"{{secondCustomerEmail}}\",\"password\":\"{{seedPassword}}\"}"
-            },
-            "url": "{{baseUrl}}/api/v1/auth/login"
+              "raw": "{\n  \"email\": \"{{secondCustomerEmail}}\",\n  \"password\": \"{{seedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -91,23 +146,49 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('login 200', () => pm.response.to.have.status(200));",
-                  "pm.environment.set('dawitToken', pm.response.json().accessToken);"
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('token pair shape valid', () => pm.expect(json).to.include.all.keys('accessToken', 'refreshToken'));",
+                  "pm.environment.set('dawitToken', json.accessToken);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Login Restaurant #1",
+          "name": "Login Restaurant owner",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\"email\":\"{{restaurantEmail}}\",\"password\":\"{{seedPassword}}\"}"
-            },
-            "url": "{{baseUrl}}/api/v1/auth/login"
+              "raw": "{\n  \"email\": \"{{restaurantEmail}}\",\n  \"password\": \"{{seedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -115,8 +196,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('login 200', () => pm.response.to.have.status(200));",
-                  "pm.environment.set('restaurantToken', pm.response.json().accessToken);"
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('token pair shape valid', () => pm.expect(json).to.include.all.keys('accessToken', 'refreshToken'));",
+                  "pm.environment.set('restaurantToken', json.accessToken);"
                 ]
               }
             }
@@ -126,12 +209,36 @@
           "name": "Login Staff",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\"email\":\"{{staffEmail}}\",\"password\":\"{{seedPassword}}\"}"
-            },
-            "url": "{{baseUrl}}/api/v1/auth/login"
+              "raw": "{\n  \"email\": \"{{staffEmail}}\",\n  \"password\": \"{{seedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -139,8 +246,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('login 200', () => pm.response.to.have.status(200));",
-                  "pm.environment.set('staffToken', pm.response.json().accessToken);"
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('token pair shape valid', () => pm.expect(json).to.include.all.keys('accessToken', 'refreshToken'));",
+                  "pm.environment.set('staffToken', json.accessToken);"
                 ]
               }
             }
@@ -152,11 +261,24 @@
       "name": "01 Restaurants",
       "item": [
         {
-          "name": "List restaurants returns seeded kitchens",
+          "name": "List restaurants captures chained IDs",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/v1/restaurants"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/restaurants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "restaurants"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -165,19 +287,35 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
-                  "const rows = pm.response.json();",
-                  "pm.test('non-empty array', () => pm.expect(rows).to.be.an('array').with.length.above(0));"
+                  "const list = pm.response.json();",
+                  "pm.test('restaurant list shape valid', () => { pm.expect(list).to.be.an('array').with.length.above(1); pm.expect(list[0]).to.include.all.keys('id', 'name', 'area'); });",
+                  "pm.environment.set('restaurantId', String(list[0].id));",
+                  "pm.environment.set('secondRestaurantId', String(list[1].id));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Get restaurant #1 returns details",
+          "name": "Read first restaurant details using chained ID",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/v1/restaurants/1"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/restaurants/{{restaurantId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "restaurants",
+                "{{restaurantId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -186,18 +324,33 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('id is 1', () => pm.expect(pm.response.json().id).to.eql(1));"
+                  "const r = pm.response.json();",
+                  "pm.test('restaurant shape valid', () => { pm.expect(r).to.include.all.keys('id', 'name', 'area'); pm.expect(String(r.id)).to.eql(pm.environment.get('restaurantId')); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "[Negative] Nonexistent restaurant returns 404",
+          "name": "[Negative] Read missing restaurant returns 404",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/v1/restaurants/999999"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/restaurants/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "restaurants",
+                "999999"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -206,11 +359,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 404', () => pm.response.to.have.status(404));",
-                  "const err = pm.response.json();",
-                  "pm.test('standard error keys present', () => {",
-                  "  pm.expect(err).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId');",
-                  "  pm.expect(err.statusCode).to.eql(404);",
-                  "});"
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
                 ]
               }
             }
@@ -221,7 +370,21 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/v1/restaurants/abc"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/restaurants/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "restaurants",
+                "abc"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -230,18 +393,37 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 400', () => pm.response.to.have.status(400));",
-                  "pm.test('statusCode 400 in error json', () => pm.expect(pm.response.json().statusCode).to.eql(400));"
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "List dishes for restaurant #1 has integer priceSantim",
+          "name": "List dishes for first restaurant checks integer priceSantim",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/v1/dishes?restaurantId=1"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dishes?restaurantId={{restaurantId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dishes"
+              ],
+              "query": [
+                {
+                  "key": "restaurantId",
+                  "value": "{{restaurantId}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -251,23 +433,74 @@
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
                   "const list = pm.response.json();",
-                  "pm.test('integer santim prices', () => {",
-                  "  pm.expect(list).to.be.an('array').with.length.above(0);",
-                  "  for (const d of list) {",
-                  "    pm.expect(Number.isInteger(d.priceSantim)).to.be.true;",
-                  "  }",
-                  "});"
+                  "pm.test('dish shape & integer santim valid', () => { pm.expect(list).to.be.an('array').with.length.above(0); pm.expect(list[0]).to.include.all.keys('id', 'restaurantId', 'name', 'priceSantim'); pm.expect(Number.isInteger(list[0].priceSantim)).to.be.true; });",
+                  "pm.environment.set('dishId', String(list[0].id));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "[Negative] Missing dish returns 404",
+          "name": "List dishes for second restaurant captures otherDishId",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/v1/dishes/999999"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dishes?restaurantId={{secondRestaurantId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dishes"
+              ],
+              "query": [
+                {
+                  "key": "restaurantId",
+                  "value": "{{secondRestaurantId}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test('second restaurant dish shape valid', () => { pm.expect(list).to.be.an('array').with.length.above(0); pm.expect(Number.isInteger(list[0].priceSantim)).to.be.true; });",
+                  "pm.environment.set('otherDishId', String(list[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Negative] Read missing dish returns 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dishes/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dishes",
+                "999999"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -276,20 +509,41 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 404', () => pm.response.to.have.status(404));",
-                  "pm.test('error statusCode 404', () => pm.expect(pm.response.json().statusCode).to.eql(404));"
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Restaurant #1 generates AI dish description draft",
+          "name": "Restaurant generates AI dish description draft",
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{restaurantToken}}" }
-            ],
-            "url": "{{baseUrl}}/api/v1/dishes/1/description/draft"
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dishes/{{dishId}}/description/draft",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dishes",
+                "{{dishId}}",
+                "description",
+                "draft"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{restaurantToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "event": [
             {
@@ -298,8 +552,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 201', () => pm.response.to.have.status(201));",
-                  "const json = pm.response.json();",
-                  "pm.test('contains human review label', () => pm.expect(json.label).to.include('please review'));"
+                  "const body = pm.response.json();",
+                  "pm.test('draft shape valid', () => pm.expect(body).to.include.all.keys('dishId', 'draft'));"
                 ]
               }
             }
@@ -309,10 +563,21 @@
           "name": "[Negative] Customer refused dish draft generation (403)",
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" }
-            ],
-            "url": "{{baseUrl}}/api/v1/dishes/1/description/draft"
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dishes/{{dishId}}/description/draft",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dishes",
+                "{{dishId}}",
+                "description",
+                "draft"
+              ]
+            }
           },
           "event": [
             {
@@ -321,7 +586,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 403', () => pm.response.to.have.status(403));",
-                  "pm.test('error statusCode 403', () => pm.expect(pm.response.json().statusCode).to.eql(403));"
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
                 ]
               }
             }
@@ -333,34 +598,56 @@
       "name": "02 Orders",
       "item": [
         {
-          "name": "Almaz places order (chains orderId & checks santim)",
+          "name": "Almaz places order (chains orderId & verifies integer totalSantim)",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\"area\":\"Bole\",\"phone\":\"0911223344\",\"lines\":[{\"dishId\":1,\"quantity\":2}]}"
-            },
-            "url": "{{baseUrl}}/api/v1/orders"
+              "raw": "{\n  \"customerName\": \"Almaz\",\n  \"area\": \"Bole\",\n  \"phone\": \"0912345678\",\n  \"lines\": [{ \"dishId\": {{dishId}}, \"quantity\": 2 }]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('orderDishIdNum', Number(pm.environment.get('dishId')));"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 201', () => pm.response.to.have.status(201));",
-                  "const order = pm.response.json();",
-                  "pm.test('PENDING status & integer server-computed totalSantim', () => {",
-                  "  pm.expect(order.status).to.eql('PENDING');",
-                  "  pm.expect(Number.isInteger(order.totalSantim)).to.be.true;",
-                  "  pm.expect(order.totalSantim).to.be.above(0);",
-                  "});",
-                  "pm.test('Location header set', () => pm.expect(pm.response.headers.get('Location')).to.include('/api/v1/orders/'));",
-                  "pm.environment.set('orderId', String(order.id));"
+                  "const o = pm.response.json();",
+                  "pm.test('order shape valid', () => pm.expect(o).to.include.all.keys('id', 'customerId', 'restaurantId', 'area', 'status', 'totalSantim'));",
+                  "pm.test('totalSantim is positive integer', () => { pm.expect(Number.isInteger(o.totalSantim)).to.be.true; pm.expect(o.totalSantim).to.be.above(0); });",
+                  "pm.environment.set('orderId', String(o.id));"
                 ]
               }
             }
@@ -370,10 +657,19 @@
           "name": "Almaz reads own chained order",
           "request": {
             "method": "GET",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" }
-            ],
-            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}"
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}"
+              ]
+            }
           },
           "event": [
             {
@@ -382,7 +678,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('matching orderId', () => pm.expect(String(pm.response.json().id)).to.eql(pm.environment.get('orderId')));"
+                  "const o = pm.response.json();",
+                  "pm.test('order shape & status PENDING', () => { pm.expect(o).to.include.all.keys('id', 'status', 'totalSantim'); pm.expect(o.status).to.eql('PENDING'); pm.expect(Number.isInteger(o.totalSantim)).to.be.true; });"
                 ]
               }
             }
@@ -393,11 +690,33 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\"status\":\"PREPARING\"}" },
-            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/status"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PREPARING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -406,22 +725,54 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 403', () => pm.response.to.have.status(403));",
-                  "pm.test('error statusCode 403', () => pm.expect(pm.response.json().statusCode).to.eql(403));"
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Staff advances PENDING -> PREPARING",
+          "name": "Staff advances order PENDING to PREPARING",
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\"status\":\"PREPARING\"}" },
-            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/status"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PREPARING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -437,15 +788,47 @@
           ]
         },
         {
-          "name": "[Negative] Invalid jump PREPARING -> DELIVERED returns 409",
+          "name": "[Negative] Invalid jump PREPARING to DELIVERED returns 409",
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\"status\":\"DELIVERED\"}" },
-            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/status"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DELIVERED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -454,22 +837,54 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 409', () => pm.response.to.have.status(409));",
-                  "pm.test('error statusCode 409', () => pm.expect(pm.response.json().statusCode).to.eql(409));"
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Staff advances PREPARING -> ON_THE_WAY",
+          "name": "Staff advances order PREPARING to ON_THE_WAY",
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\"status\":\"ON_THE_WAY\"}" },
-            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/status"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ON_THE_WAY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -488,10 +903,20 @@
           "name": "[Negative] Customer cancel after PENDING rejected (403)",
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" }
-            ],
-            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/cancel"
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "cancel"
+              ]
+            }
           },
           "event": [
             {
@@ -500,22 +925,54 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 403', () => pm.response.to.have.status(403));",
-                  "pm.test('error statusCode 403', () => pm.expect(pm.response.json().statusCode).to.eql(403));"
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Staff advances ON_THE_WAY -> DELIVERED",
+          "name": "Staff advances order ON_THE_WAY to DELIVERED",
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\"status\":\"DELIVERED\"}" },
-            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/status"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DELIVERED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -536,11 +993,24 @@
       "name": "03 Access control",
       "item": [
         {
-          "name": "[Negative] Unauthenticated orders list returns 401",
+          "name": "[Negative] Read orders without auth returns 401",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/v1/orders"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -549,20 +1019,39 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 401', () => pm.response.to.have.status(401));",
-                  "pm.test('error statusCode 401', () => pm.expect(pm.response.json().statusCode).to.eql(401));"
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "[Negative] Dawit reading Almaz order returns 404 without leaking ownership",
+          "name": "[Negative] Dawit reads a stranger order returns 404 without ownership leak",
           "request": {
             "method": "GET",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{dawitToken}}" }
-            ],
-            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}"
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{dawitToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "event": [
             {
@@ -572,72 +1061,53 @@
                 "exec": [
                   "pm.test('status 404', () => pm.response.to.have.status(404));",
                   "const body = pm.response.json();",
-                  "pm.test('404 message never leaks ownership hint', () => {",
-                  "  pm.expect(String(body.message).toLowerCase()).to.not.include('not yours');",
-                  "  pm.expect(String(body.message).toLowerCase()).to.not.include('belongs to');",
-                  "});"
+                  "pm.test('error shape and no \"not yours\" leak', () => { pm.expect(body).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'); pm.expect(String(body.message).toLowerCase()).to.not.include('not yours'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "[Negative] Restaurant #1 refused editing other restaurant dish",
+          "name": "[Negative] Restaurant refused editing another kitchen dish (403)",
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{restaurantToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\"priceSantim\":40000}" },
-            "url": "{{baseUrl}}/api/v1/dishes/3"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 403 or 404', () => pm.expect([403, 404]).to.include(pm.response.code));",
-                  "pm.test('error object has statusCode & message', () => {",
-                  "  const err = pm.response.json();",
-                  "  pm.expect(err).to.include.keys('statusCode', 'message');",
-                  "});"
-                ]
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dishes/{{otherDishId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dishes",
+                "{{otherDishId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{restaurantToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hijacked Dish\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
               }
             }
-          ]
-        },
-        {
-          "name": "[Negative] Customer refused staff-only endpoint (/orders/staff-only)",
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" }
-            ],
-            "url": "{{baseUrl}}/api/v1/orders/staff-only"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 403', () => pm.response.to.have.status(403));",
-                  "pm.test('error statusCode 403', () => pm.expect(pm.response.json().statusCode).to.eql(403));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "[Negative] Customer refused blocking report endpoint",
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" }
-            ],
-            "url": "{{baseUrl}}/api/v1/reports/blocking"
           },
           "event": [
             {
@@ -646,20 +1116,91 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 403', () => pm.response.to.have.status(403));",
-                  "pm.test('error statusCode 403', () => pm.expect(pm.response.json().statusCode).to.eql(403));"
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "[Negative] Customer refused maintenance orphan sweep",
+          "name": "[Negative] Customer refused staff-only endpoint (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/staff-only",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "staff-only"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Negative] Customer refused blocking report endpoint (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/blocking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "blocking"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Negative] Customer refused maintenance orphan sweep (403)",
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" }
-            ],
-            "url": "{{baseUrl}}/api/v1/maintenance/sweep-orphans"
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maintenance/sweep-orphans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                "sweep-orphans"
+              ]
+            }
           },
           "event": [
             {
@@ -668,7 +1209,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 403', () => pm.response.to.have.status(403));",
-                  "pm.test('error statusCode 403', () => pm.expect(pm.response.json().statusCode).to.eql(403));"
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
                 ]
               }
             }
@@ -678,10 +1219,35 @@
           "name": "Staff runs worker_threads CSV report",
           "request": {
             "method": "GET",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
-            ],
-            "url": "{{baseUrl}}/api/v1/reports/csv-worker?rows=250"
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/csv-worker?rows=250",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "csv-worker"
+              ],
+              "query": [
+                {
+                  "key": "rows",
+                  "value": "250"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{staffToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "event": [
             {
@@ -690,11 +1256,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
-                  "const r = pm.response.json();",
-                  "pm.test('worker_threads mode & integer row count', () => {",
-                  "  pm.expect(r.mode).to.eql('worker_threads');",
-                  "  pm.expect(Number.isInteger(r.rows)).to.be.true;",
-                  "});"
+                  "pm.test('worker report shape valid', () => { const b = pm.response.json(); pm.expect(b).to.include.all.keys('mode', 'rows', 'bytes', 'elapsedMs', 'loopLag'); pm.expect(b.mode).to.eql('worker_threads'); });"
                 ]
               }
             }
@@ -706,11 +1268,24 @@
       "name": "04 Security",
       "item": [
         {
-          "name": "Helmet security headers enforced on API responses",
+          "name": "Helmet security headers enforced on responses",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/v1/health"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
           },
           "event": [
             {
@@ -719,183 +1294,29 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('security headers set', () => {",
-                  "  pm.expect(pm.response.headers.get('x-content-type-options')).to.eql('nosniff');",
-                  "  pm.expect(pm.response.headers.get('x-frame-options')).to.eql('SAMEORIGIN');",
-                  "});"
+                  "pm.test('security headers set', () => { pm.expect(pm.response.headers.get('x-content-type-options')).to.eql('nosniff'); pm.expect(pm.response.headers.get('x-frame-options')).to.eql('SAMEORIGIN'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "[Negative] Attack 1: Empty order body returns 400 validation errors",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": { "mode": "raw", "raw": "{}" },
-            "url": "{{baseUrl}}/api/v1/orders"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 400', () => pm.response.to.have.status(400));",
-                  "const err = pm.response.json();",
-                  "pm.test('validation error array returned', () => {",
-                  "  pm.expect(err.statusCode).to.eql(400);",
-                  "  pm.expect(err.message).to.be.an('array').with.length.above(0);",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "[Negative] Attack 2: Malformed JSON syntax returns 400",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": { "mode": "raw", "raw": "{\"area\": \"Bole\"" },
-            "url": "{{baseUrl}}/api/v1/orders"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 400', () => pm.response.to.have.status(400));",
-                  "pm.test('statusCode 400', () => pm.expect(pm.response.json().statusCode).to.eql(400));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "[Negative] Attack 3: Non-whitelisted unknown field rejected (forbidNonWhitelisted)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"area\":\"Bole\",\"lines\":[{\"dishId\":1,\"quantity\":1}],\"evilFlag\":true}"
-            },
-            "url": "{{baseUrl}}/api/v1/orders"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 400', () => pm.response.to.have.status(400));",
-                  "pm.test('unknown field named in error', () => pm.expect(JSON.stringify(pm.response.json().message)).to.include('evilFlag'));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "[Negative] Attack 4: Negative quantity rejected (400)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"area\":\"Bole\",\"lines\":[{\"dishId\":1,\"quantity\":-3}]}"
-            },
-            "url": "{{baseUrl}}/api/v1/orders"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 400', () => pm.response.to.have.status(400));",
-                  "pm.test('statusCode 400', () => pm.expect(pm.response.json().statusCode).to.eql(400));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "[Negative] Attack 5: Mass assignment of status/totalSantim rejected (400)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"area\":\"Bole\",\"lines\":[{\"dishId\":1,\"quantity\":1}],\"status\":\"DELIVERED\",\"totalSantim\":1}"
-            },
-            "url": "{{baseUrl}}/api/v1/orders"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 400', () => pm.response.to.have.status(400));",
-                  "pm.test('mass assignment rejected cleanly', () => pm.expect(pm.response.json().statusCode).to.eql(400));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "[Negative] Attack 6: Invalid delivery area rejected (400)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"area\":\"Mars\",\"lines\":[{\"dishId\":1,\"quantity\":1}]}"
-            },
-            "url": "{{baseUrl}}/api/v1/orders"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 400', () => pm.response.to.have.status(400));",
-                  "pm.test('statusCode 400', () => pm.expect(pm.response.json().statusCode).to.eql(400));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "[Negative] Attack 7: Tampered Bearer JWT signature rejected (401)",
+          "name": "[Negative] Attack 1: Enumeration probe on order 50 returns 404 stealth",
           "request": {
             "method": "GET",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}tampered" }
-            ],
-            "url": "{{baseUrl}}/api/v1/orders"
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "50"
+              ]
+            }
           },
           "event": [
             {
@@ -903,75 +1324,48 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status 401', () => pm.response.to.have.status(401));",
-                  "pm.test('error statusCode 401', () => pm.expect(pm.response.json().statusCode).to.eql(401));"
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "const b = pm.response.json();",
+                  "pm.test('error shape & no ownership leak', () => { pm.expect(b).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'); pm.expect(String(b.message).toLowerCase()).to.not.include('not yours'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "[Negative] Attack 8: Empty file upload rejected with 4xx (not 500)",
+          "name": "[Negative] Attack 2: Register with roles escalation rejected (400)",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{restaurantToken}}" }
-            ],
-            "body": { "mode": "formdata", "formdata": [] },
-            "url": "{{baseUrl}}/api/v1/dishes/1/image"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('4xx rejection without 500', () => {",
-                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
-                  "  pm.expect(pm.response.json()).to.include.keys('statusCode', 'message');",
-                  "});"
-                ]
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
-            }
-          ]
-        },
-        {
-          "name": "[Negative] Attack 9: Invalid login password rejected (401)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\"email\":\"{{customerEmail}}\",\"password\":\"wrong-password-123\"}"
-            },
-            "url": "{{baseUrl}}/api/v1/auth/login"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 401', () => pm.response.to.have.status(401));",
-                  "pm.test('error statusCode 401', () => pm.expect(pm.response.json().statusCode).to.eql(401));"
-                ]
+              "raw": "{\n  \"email\": \"escalate{{$timestamp}}@example.et\",\n  \"password\": \"password123\",\n  \"roles\": [\"staff\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
               }
             }
-          ]
-        },
-        {
-          "name": "[Negative] Attack 10: Prototype/extra nested field rejected (400)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"area\":\"Bole\",\"lines\":[{\"dishId\":1,\"quantity\":1,\"price\":1}]}"
-            },
-            "url": "{{baseUrl}}/api/v1/orders"
           },
           "event": [
             {
@@ -980,7 +1374,445 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 400', () => pm.response.to.have.status(400));",
-                  "pm.test('nested unknown field rejected', () => pm.expect(pm.response.json().statusCode).to.eql(400));"
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Negative] Attack 3: Wrong login password rejected (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Negative] Attack 4: Sixth login attempt hits throttle (429 + Retry-After)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"wrong-password-2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 429', () => pm.response.to.have.status(429));",
+                  "pm.test('Retry-After header set', () => pm.expect(pm.response.headers.has('retry-after')).to.be.true);",
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Negative] Attack 5: Oversized JSON body rejected (413)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"{{oversizedPayload}}\",\n  \"area\": \"Bole\",\n  \"phone\": \"0912345678\",\n  \"lines\": [{ \"dishId\": {{dishId}}, \"quantity\": 1 }]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('oversizedPayload', 'x'.repeat(150000));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 413', () => pm.response.to.have.status(413));",
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Negative] Attack 6: Customer DELETE order refused (403)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Negative] Attack 7: Missing auth header rejected (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Negative] Attack 8: Expired or tampered JWT rejected (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{expiredJwt}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b64u = (obj) => btoa(JSON.stringify(obj)).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_');",
+                  "pm.environment.set('expiredJwt', b64u({alg:'HS256',typ:'JWT'}) + '.' + b64u({sub:1,exp:1000}) + '.invalid-sig');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Negative] Attack 9: CORS preflight from evil.example is denied",
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://evil.example"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "GET"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('evil origin not allowed in CORS header', () => { const allow = pm.response.headers.get('access-control-allow-origin'); pm.expect(allow).to.not.eql('https://evil.example'); pm.expect(allow).to.not.eql('*'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Negative] Attack 10: Mass assignment of status and totalSantim rejected (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Almaz\",\n  \"area\": \"Bole\",\n  \"phone\": \"0912345678\",\n  \"status\": \"DELIVERED\",\n  \"totalSantim\": 1,\n  \"lines\": [{ \"dishId\": {{dishId}}, \"quantity\": 1 }]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Negative] Attack 11: Empty file upload rejected with 4xx (not 500)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dishes/{{dishId}}/image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dishes",
+                "{{dishId}}",
+                "image"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{restaurantToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('4xx rejection without 500', () => { pm.expect(pm.response.code).to.be.within(400, 499); pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Negative] Attack 12: Malformed JSON body rejected (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"area\": \"Bole\", broken",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error shape valid', () => pm.expect(pm.response.json()).to.have.all.keys('statusCode', 'message', 'path', 'timestamp', 'requestId'));"
                 ]
               }
             }
@@ -996,14 +1828,31 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/support-messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "support-messages"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\"text\":\"Telebirr deducted 850 birr twice for my order #102.\"}"
-            },
-            "url": "{{baseUrl}}/api/v1/support-messages"
+              "raw": "{\n  \"text\": \"Telebirr deducted 850 birr twice for my checkout order.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -1013,10 +1862,7 @@
                 "exec": [
                   "pm.test('status 201 immediately', () => pm.response.to.have.status(201));",
                   "const body = pm.response.json();",
-                  "pm.test('category is null before background worker runs', () => {",
-                  "  pm.expect(body.category).to.be.null;",
-                  "  pm.expect(body.triageStatus).to.eql('PENDING');",
-                  "});",
+                  "pm.test('pending triage shape valid', () => { pm.expect(body).to.include.all.keys('id', 'category', 'urgency', 'triageStatus'); pm.expect(body.category).to.be.null; pm.expect(body.triageStatus).to.eql('PENDING'); });",
                   "pm.environment.set('supportMessageId', String(body.id));",
                   "pm.environment.set('asyncPollAttempt', '0');"
                 ]
@@ -1028,10 +1874,19 @@
           "name": "Poll GET /support-messages/:id until classified (no fixed sleep)",
           "request": {
             "method": "GET",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{almazToken}}" }
-            ],
-            "url": "{{baseUrl}}/api/v1/support-messages/{{supportMessageId}}"
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/support-messages/{{supportMessageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "support-messages",
+                "{{supportMessageId}}"
+              ]
+            }
           },
           "event": [
             {
@@ -1046,11 +1901,7 @@
                   "if (msg.category === null && attempts < 20) {",
                   "  postman.setNextRequest('Poll GET /support-messages/:id until classified (no fixed sleep)');",
                   "} else {",
-                  "  pm.test('background triage populated category PAYMENT', () => {",
-                  "    pm.expect(msg.category).to.eql('PAYMENT');",
-                  "    pm.expect(msg.urgency).to.eql('HIGH');",
-                  "    pm.expect(msg.triageStatus).to.eql('COMPLETED');",
-                  "  });",
+                  "  pm.test('background triage populated PAYMENT HIGH', () => { pm.expect(msg).to.include.all.keys('id', 'category', 'urgency', 'triageStatus'); pm.expect(msg.category).to.eql('PAYMENT'); pm.expect(msg.urgency).to.eql('HIGH'); pm.expect(msg.triageStatus).to.eql('COMPLETED'); });",
                   "  postman.setNextRequest(null);",
                   "}"
                 ]

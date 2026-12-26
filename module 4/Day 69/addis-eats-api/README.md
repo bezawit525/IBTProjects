@@ -22,9 +22,9 @@
    ```
 
 ## Collection Structure
-- `00 Setup`: Health check + logins (`almaz`, `dawit`, `restaurant`, `staff`) saving Bearer tokens
-- `01 Restaurants`: Catalog reads, missing IDs (`404`), validation (`400`), AI dish description drafts + customer refusal
-- `02 Orders`: Chained `POST -> GET -> PATCH /status` lifecycle + customer/state-jump refusals (`403`/`409`)
-- `03 Access control`: Cross-tenant `404` (never leaking `"not yours"`), cross-restaurant kitchen refusal, staff-only endpoints
-- `04 Security`: Bad JSON, mass assignment, non-whitelisted fields, tampered JWT, missing file upload, invalid login `401`, rate-limit `429`, helmet headers
-- `05 Async`: `POST /support-messages` (`201` with `category: null`) followed by conditional Newman polling on `GET /support-messages/:id`
+- `00 Setup`: Health check + logins (`almaz`, `dawit`, `restaurant`, `staff`) setting collection-level `accessToken` and role tokens
+- `01 Restaurants`: Catalog reads with chained `restaurantId`/`dishId`/`otherDishId` (zero hard-coded IDs), missing IDs (`404`), validation (`400`), AI dish description draft + customer refusal (`403`)
+- `02 Orders`: Chained `POST -> GET -> PATCH /status` lifecycle + customer/state-jump refusals (`403`/`409`) with integer `totalSantim` checks
+- `03 Access control`: Unauthenticated `401`, cross-tenant `404` (verifies no `"not yours"` leak), cross-restaurant kitchen refusal (`403`), staff-only endpoints
+- `04 Security`: Helmet headers, enumeration stealth (`404`), role escalation (`400`), wrong password (`401`), 6th login throttle (`429` + `Retry-After`), oversized body (`413`), customer `DELETE` (`403`), missing auth (`401`), expired/tampered JWT (`401`), `OPTIONS` CORS denial (`evil.example`), mass assignment (`400`), empty upload (`4xx`), malformed JSON (`400`)
+- `05 Async`: `POST /support-messages` (`201` with `category: null`) followed by bounded `setNextRequest` polling on `GET /support-messages/:id` (no fixed sleep)
