@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { PinoLogger } from 'nestjs-pino';
+import type { Order } from '../orders/order.types.js';
 import {
   NOTIFICATIONS_QUEUE,
   type NotificationsQueuePort,
@@ -17,6 +18,26 @@ export class NotificationsListener {
     private readonly logger: PinoLogger,
   ) {
     this.logger.setContext(NotificationsListener.name);
+  }
+
+  @OnEvent(ORDER_INTERNAL_EVENTS.created)
+  async onOrderCreated(order: Order): Promise<void> {
+    const jobId = `order-confirmed:${order.id}`;
+    try {
+      await this.queue.add(
+        'order-confirmed',
+        { orderId: order.id },
+        { jobId },
+      );
+    } catch (err: unknown) {
+      this.logger.error(
+        {
+          orderId: order.id,
+          err: err instanceof Error ? err.message : String(err),
+        },
+        'failed to enqueue order-confirmed job',
+      );
+    }
   }
 
   @OnEvent(ORDER_INTERNAL_EVENTS.statusChanged)
