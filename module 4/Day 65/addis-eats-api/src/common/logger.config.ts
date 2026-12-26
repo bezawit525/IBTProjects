@@ -10,7 +10,6 @@ export const loggerConfig: Params = {
     },
     customProps: (req) => ({
       requestId: req.id,
-      phone: (req as typeof req & { body?: { phone?: string } }).body?.phone,
     }),
     redact: {
       paths: [

@@ -537,7 +537,7 @@
           "200": {
             "description": "Slow response when timeout is disabled"
           },
-          "409": {
+          "408": {
             "description": "Request exceeded five seconds"
           }
         },

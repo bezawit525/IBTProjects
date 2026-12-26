@@ -28,7 +28,9 @@ async function bootstrap() {
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, config);
-  writeFileSync('openapi.json', JSON.stringify(document, null, 2));
+  if (process.env.EXPORT_OPENAPI === 'true') {
+    writeFileSync('openapi.json', JSON.stringify(document, null, 2));
+  }
   if (process.env.NODE_ENV !== 'production') {
     SwaggerModule.setup('docs', app, document, {
       swaggerOptions: { persistAuthorization: true },

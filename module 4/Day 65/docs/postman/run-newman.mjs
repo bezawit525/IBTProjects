@@ -5,13 +5,16 @@ const dir = import.meta.dirname;
 
 newman.run(
   {
-    collection: path.join(dir, 'Addis_Eats_Module4_Day61_65.postman_collection.json'),
+    collection: path.join(
+      dir,
+      'Addis_Eats_Module4_Day60_65.postman_collection.json',
+    ),
     environment: path.join(dir, 'Addis_Eats_Local.postman_environment.json'),
     reporters: ['cli', 'htmlextra', 'json'],
     reporter: {
       htmlextra: {
         export: path.join(dir, 'newman-report.html'),
-        title: 'Addis Eats API — Module 4 (Days 61–65) Postman Test Report',
+        title: 'Addis Eats API — Module 4 (Days 60–65) Postman Test Report',
         showEnvironmentData: false,
       },
       json: {
