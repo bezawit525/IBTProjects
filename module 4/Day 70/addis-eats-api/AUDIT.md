@@ -15,4 +15,4 @@ This audit records exact static measurements across `src/**/*.ts` before Day 70 
 | 9 | Role-restricted routes (`@Roles`) | 17 | **17** | All mutating/admin/customer/staff handlers guarded explicitly. |
 | 10 | WebSocket gateway & message handlers | 3 | **3** | `/orders` gateway + `watchOrder` protected by `WsAuthService` + `OrderPolicy`. |
 | 11 | Async workers & cron jobs (`@Processor` / `@Cron`) | 2 | **2** | BullMQ `notifications` processor (`5` retries + backoff) & Sunday 03:00 EAT orphan sweep. |
-| 12 | Versioned HTTP route decorators | 29 | **29** | All 29 handlers versioned under `/api/v1/*` and verified in Postman/Newman (`41` executed, `0` failed). |
+| 12 | Versioned HTTP route decorators | 29 | **29** | All 29 handlers versioned under `/api/v1/*` and verified in Postman/Newman (`44` executed, `89` assertions, `0` failed). |

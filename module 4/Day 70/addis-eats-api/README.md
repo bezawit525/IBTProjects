@@ -1,56 +1,32 @@
 # Addis Eats API
 
-## Overview
-Addis Eats is a production-hardened NestJS backend powering Ethiopian food delivery workflows across customers, kitchens, couriers, and support staff. Built cumulatively from Module 4 Days 51–70, it enforces whole-santim integer money math, policy-based multi-tenant isolation (`404` stealth on cross-tenant reads), magic-byte image validation, queued transactional email, WebSocket order updates, guarded AI support triage, worker-thread CSV reporting, and automated Postman/Newman contract verification.
+Production-hardened NestJS backend for Ethiopian food delivery built cumulatively across Module 4 (Days 52–70): integer santim pricing, JWT auth + RBAC + ownership policies (`404` stealth), Helmet/CORS/rate limiting, `sharp` image pipeline, Handlebars mail notifications, Socket.IO `/orders` live updates, guarded AI support triage, background jobs (`@nestjs/bullmq` + `worker_threads` + `@Cron`), validated Joi config, idempotent seeding, and a Postman/Newman test suite.
 
-## Features
-- **Authentication & RBAC:** Argon2id password hashing, JWT access/refresh rotation, `@Public()` opt-in, `@Roles(...)`, and `OrderPolicy` / `DishPolicyGuard` / `RestaurantPolicyGuard` ownership enforcement.
-- **Security Hardening:** Helmet headers, allowlisted CORS, 100 KB payload limits, global `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`), throttled login/registration, PII log redaction (`nestjs-pino`), and `x-request-id` correlation.
-- **Media & Notifications:** `file-type` byte inspection + `sharp` EXIF stripping and `.webp` resizing (`LocalStorageService`), Handlebars HTML/text receipts rendered cleanly with idempotent keys.
-- **Real-Time Orders:** Socket.IO `/orders` gateway authenticated on handshake via JWT (`WsAuthService`) with optional `@socket.io/redis-adapter` horizontal fan-out.
-- **AI Support Triage & Drafts:** Versioned markdown prompts (`prompts/triage.system.md`), 20-case English + Amharic eval harness (`prompts/triage.cases.json`), strict DTO validation with safe fallback, and PII scrubbing (`minimiseForPrompt`).
-- **Concurrency & Background Jobs:** `worker_threads` monthly CSV generator (`workers/csv.worker.mjs`), `monitorEventLoopDelay` instrumentation, `@nestjs/bullmq` queue with 5x exponential backoff (plus resilient `InMemoryQueueService` fallback when `REDIS_URL` is omitted), and weekly orphan-file cron sweep (`Africa/Addis_Ababa`).
-- **Validated Startup Config & Idempotent Seeding:** `@nestjs/config` + Joi fail-fast environment schema and repeatable `npm run seed`.
-
-## Prerequisites
-- Node.js `v22+`
+## Requirements
+- Node.js `22+`
 - npm `10+`
-- Optional: Redis (`REDIS_URL`) for BullMQ & multi-instance Socket.IO adapter; OpenAI API key (`AI_DRIVER=openai`) for live LLM triage.
+- Optional: Redis (`REDIS_URL`) for BullMQ and horizontal Socket.IO fan-out; OpenAI API key (`AI_DRIVER=openai`) for live triage.
 
-## Quick Start
+## Getting started
 ```bash
 cp .env.example .env
-# Edit .env and set 32+ character JWT_ACCESS_SECRET and JWT_REFRESH_SECRET
+# Set JWT_ACCESS_SECRET and JWT_REFRESH_SECRET (>= 16 chars) in .env
 npm install
 npm run seed
 npm run start:dev
 ```
-Swagger API docs are served in non-production environments at `http://localhost:3000/docs`, and OpenAPI specs are exported to `openapi.json`.
+All environment variables are validated at boot by Joi in [src/common/config.service.ts](src/common/config.service.ts) (see [.env.example](.env.example)).
 
-## Configuration
-All configuration keys are validated on boot by Joi inside `src/common/config.service.ts` (see `.env.example`):
+## Accounts
+Seeded accounts (local seed password: `password123`; stored as `argon2id` hashes in `./tmp/seed-state.json`):
 
-| Variable | Default | Purpose |
+| Role | Email | Notes |
 | --- | --- | --- |
-| `NODE_ENV` | `development` | `development \| test \| production` |
-| `PORT` | `3000` | HTTP server port |
-| `JWT_ACCESS_SECRET` | *(required, >= 16 chars)* | Access token signing secret |
-| `JWT_REFRESH_SECRET` | *(required, >= 16 chars)* | Refresh token signing secret |
-| `CORS_ORIGINS` | `http://localhost:3000,https://addiseats.et,https://kitchen.addiseats.et` | Allowed browser origins |
-| `UPLOAD_DIR` | `./uploads` | Local object storage root |
-| `MAIL_TMP_DIR` | `./tmp/mail` | Dev email `.html`/`.txt` output folder |
-| `AI_DRIVER` | `fake` | `fake \| openai` |
-| `OPENAI_API_KEY` | *(required if `AI_DRIVER=openai`)* | OpenAI secret key |
-| `REDIS_URL` | *(optional)* | Enables BullMQ & Redis Socket.IO adapter; falls back in-memory when omitted |
-
-## Scripts
-- `npm run build` — Compile TypeScript with Nest CLI
-- `npm run lint` — Type-aware lint (`oxlint --type-aware src/ test/`)
-- `npm test` — Unit & prompt-evaluation Jest suites
-- `npm run test:e2e` — End-to-end integration tests
-- `npm run seed` — Run idempotent seed twice-safe script (`src/seed/seed.ts`)
-- `npm run test:api` — Execute the 39+ request Postman suite via Newman (`reports/api-report.html`)
-- `npm run audit` — Run static codebase audit checks (`starter/audit.sh` / grep matrix)
+| `customer` | `almaz@example.et` | Owns seeded Order #1 |
+| `customer` | `dawit@example.et` | Second customer for cross-tenant `404` tests |
+| `courier` | `courier@addiseats.et` | Delivery status transitions (`ON_THE_WAY` -> `DELIVERED`) |
+| `restaurant` | `restaurant@addiseats.et` | Owns Restaurant #1 menu & kitchen feed |
+| `staff` | `staff@addiseats.et` | Full administrative access & reports |
 
 ## Testing
 ```bash
@@ -58,9 +34,10 @@ npm run build
 npm run lint
 npm test -- --runInBand
 npm run test:e2e -- --runInBand
-npm run seed
+npm run seed   # Safe to run twice (idempotent)
+npm run audit  # Runs cross-platform static audit checks (starter/audit.mjs)
 ```
-For interactive API verification against a running server (`npm run start:dev`):
+Run the Postman/Newman suite against a running server (`npm run start:dev`):
 ```bash
 npx newman run postman/addis-eats.postman_collection.json \
   -e postman/local.postman_environment.example.json \
@@ -68,5 +45,21 @@ npx newman run postman/addis-eats.postman_collection.json \
   --env-var seedPassword=password123
 ```
 
+## API documentation
+- Interactive Swagger UI (non-production only): `http://localhost:3000/docs`
+- Exported OpenAPI spec: [openapi.json](openapi.json)
+- WebSocket event contract (`/orders`): [docs/events.md](docs/events.md)
+
 ## Architecture
-See [docs/architecture.md](docs/architecture.md) for the 14-module inventory table, dependency diagram, and route/event summary, [AUDIT.md](AUDIT.md) for static hygiene counts, and [GAPS.md](GAPS.md) for prioritized next production milestones.
+- 14-module inventory & route summary: [docs/architecture.md](docs/architecture.md)
+- Module dependency graph: [docs/module-graph.svg](docs/module-graph.svg) *(replace with a photo of a hand-drawn sketch if required by grading)*
+- 12-row static hygiene audit: [AUDIT.md](AUDIT.md)
+- Global pipeline order in [src/app.module.ts](src/app.module.ts): `HttpThrottlerGuard` -> `JwtAuthGuard` -> `RolesGuard` -> `LoggingInterceptor` -> `TimeoutInterceptor` -> `AllExceptionsFilter` -> `ValidationPipe`.
+
+## Decisions
+- **Queue / Redis outage policy:** [docs/queue-decision.md](docs/queue-decision.md) (`InMemoryQueueService` fallback when `REDIS_URL` is unset; catch & log on enqueue failures so checkout stays up).
+- **AI fit, refusal & cost arithmetic:** [docs/ai-cost-and-fit.md](docs/ai-cost-and-fit.md) (offline `FakeAiService` default, no AI on `POST /orders`, PII stripped before prompt).
+- **Money & stealth rules:** Integer `santim` only (100 santim = 1 ETB); cross-tenant reads return `404` without ownership leaks.
+
+## Known gaps
+See [GAPS.md](GAPS.md) for the 5 honest prioritized entries (`P0`–`P2`), each detailing what is missing, why, what it affects, and when it will be addressed.

@@ -69,6 +69,10 @@ export function minimiseForPrompt(input: {
 export class SupportService {
   private readonly systemPrompt: string;
   private readonly messages = new Map<number, SupportMessageRecord>();
+  private readonly pendingPromptInputs = new Map<
+    number,
+    { text: string; customerName?: string; phone?: string }
+  >();
   private nextId = 1;
 
   constructor(
@@ -101,22 +105,22 @@ export class SupportService {
     };
     this.messages.set(id, record);
 
-    const promptInput = {
+    this.pendingPromptInputs.set(id, {
       text: dto.text,
       customerName: dto.customerName,
       phone: dto.phone,
-    };
+    });
 
-    // Run classification via background notifications queue off the request path.
+    // Run classification via background notifications queue off the request path (ID only).
     if (this.queue) {
       void this.queue.add(
         'triage-support-message',
-        { messageId: id, promptInput },
+        { messageId: id },
         { jobId: `triage:${id}` },
       );
     } else {
       setImmediate(() => {
-        void this.classifyStoredMessage(id, promptInput);
+        void this.classifyStoredMessage(id);
       });
     }
 
@@ -141,8 +145,11 @@ export class SupportService {
     const record = this.messages.get(id);
     if (!record) return null;
 
+    const storedInput = this.pendingPromptInputs.get(id);
+    this.pendingPromptInputs.delete(id);
+
     const result = await this.triage(
-      promptInput ?? { text: record.text },
+      promptInput ?? storedInput ?? { text: record.text },
     );
     record.category = result.category;
     record.urgency = result.urgency;

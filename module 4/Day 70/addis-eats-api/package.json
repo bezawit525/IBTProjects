@@ -21,7 +21,8 @@
     "test:debug": "node --inspect-brk --experimental-vm-modules -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/jest-e2e.json",
     "test:api": "newman run postman/addis-eats.postman_collection.json -e postman/local.postman_environment.example.json -r cli,htmlextra --reporter-htmlextra-export reports/api-report.html",
-    "seed": "nest build && node dist/seed/seed.js"
+    "seed": "nest build && node dist/seed/seed.js",
+    "audit": "node starter/audit.mjs"
   },
   "dependencies": {
     "@nestjs/bullmq": "^12.0.2",
