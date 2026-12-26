@@ -24,6 +24,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiPropertyOptional,
+  ApiRequestTimeoutResponse,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -81,7 +82,7 @@ export class OrdersController {
   @Get('slow')
   @ApiOperation({ summary: 'Demonstrate request timeout handling' })
   @ApiOkResponse({ description: 'Slow response when timeout is disabled' })
-  @ApiConflictResponse({ description: 'Request exceeded five seconds' })
+  @ApiRequestTimeoutResponse({ description: 'Request exceeded five seconds' })
   slow() {
     return this.service.slow();
   }

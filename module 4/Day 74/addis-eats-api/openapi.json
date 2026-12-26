@@ -7,7 +7,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Service is healthy"
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
           }
         },
         "summary": "Health check for load balancers (unthrottled)",
@@ -751,7 +758,7 @@
           "200": {
             "description": "Slow response when timeout is disabled"
           },
-          "409": {
+          "408": {
             "description": "Request exceeded five seconds"
           }
         },
@@ -946,7 +953,14 @@
         },
         "responses": {
           "201": {
-            "description": "Support message accepted for triage"
+            "description": "Support message accepted for triage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportMessageResponseDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -975,7 +989,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Support message details"
+            "description": "Support message details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportMessageResponseDto"
+                }
+              }
+            }
           },
           "404": {
             "description": "Support message not found"
@@ -1015,7 +1036,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Blocking report metrics returned"
+            "description": "Blocking report metrics returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportMetricsDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1044,7 +1072,14 @@
         ],
         "responses": {
           "200": {
-            "description": "CSV generated in background thread"
+            "description": "CSV generated in background thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportMetricsDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1064,11 +1099,11 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Current event-loop delay histogram stats",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/EventLoopLagStatsDto"
                 }
               }
             }
@@ -1090,8 +1125,15 @@
         "operationId": "MaintenanceController_triggerSweep_v1",
         "parameters": [],
         "responses": {
-          "200": {
-            "description": "Orphan sweep job queued"
+          "201": {
+            "description": "Orphan sweep job queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueuedJobResponseDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1156,6 +1198,18 @@
       }
     },
     "schemas": {
+      "HealthResponseDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
       "RegisterDto": {
         "type": "object",
         "properties": {
@@ -1668,6 +1722,127 @@
         },
         "required": [
           "text"
+        ]
+      },
+      "SupportMessageResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "customerId": {
+            "type": "number",
+            "example": 1
+          },
+          "orderId": {
+            "type": "number",
+            "nullable": true,
+            "example": 102
+          },
+          "text": {
+            "type": "string",
+            "example": "My order #102 arrived cold after 70 minutes."
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "example": "FOOD_QUALITY"
+          },
+          "urgency": {
+            "type": "string",
+            "nullable": true,
+            "example": "LOW"
+          },
+          "triageStatus": {
+            "type": "string",
+            "example": "PENDING",
+            "enum": [
+              "PENDING",
+              "COMPLETED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-18T10:00:00.000Z"
+          },
+          "classifiedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "text",
+          "triageStatus",
+          "createdAt"
+        ]
+      },
+      "EventLoopLagStatsDto": {
+        "type": "object",
+        "properties": {
+          "meanMs": {
+            "type": "number",
+            "example": 20.4
+          },
+          "p99Ms": {
+            "type": "number",
+            "example": 22.8
+          },
+          "maxMs": {
+            "type": "number",
+            "example": 45.1
+          }
+        },
+        "required": [
+          "meanMs",
+          "p99Ms",
+          "maxMs"
+        ]
+      },
+      "ReportMetricsDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "example": "worker_threads"
+          },
+          "rows": {
+            "type": "number",
+            "example": 50000
+          },
+          "bytes": {
+            "type": "number",
+            "example": 2450000
+          },
+          "elapsedMs": {
+            "type": "number",
+            "example": 142
+          },
+          "loopLag": {
+            "$ref": "#/components/schemas/EventLoopLagStatsDto"
+          }
+        },
+        "required": [
+          "mode",
+          "rows",
+          "bytes",
+          "elapsedMs",
+          "loopLag"
+        ]
+      },
+      "QueuedJobResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "sweep:manual:1734516000000"
+          }
+        },
+        "required": [
+          "id"
         ]
       }
     }

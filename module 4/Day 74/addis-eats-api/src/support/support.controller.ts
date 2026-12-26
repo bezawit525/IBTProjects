@@ -21,6 +21,7 @@ import {
   type AuthUser,
 } from '../common/decorators/current-user.decorator.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
+import { SupportMessageResponseDto } from '../common/swagger-views.dto.js';
 import { CreateSupportMessageDto } from './support.dto.js';
 import { SupportService } from './support.service.js';
 
@@ -37,7 +38,10 @@ export class SupportController {
     summary:
       'Submit a support message; returns 201 immediately while triage runs off the request path',
   })
-  @ApiCreatedResponse({ description: 'Support message accepted for triage' })
+  @ApiCreatedResponse({
+    type: SupportMessageResponseDto,
+    description: 'Support message accepted for triage',
+  })
   create(
     @CurrentUser() user: AuthUser,
     @Body() dto: CreateSupportMessageDto,
@@ -48,7 +52,10 @@ export class SupportController {
   @Get(':id')
   @Roles('customer', 'restaurant', 'courier', 'staff')
   @ApiOperation({ summary: 'Read a support message and its triage status' })
-  @ApiOkResponse({ description: 'Support message details' })
+  @ApiOkResponse({
+    type: SupportMessageResponseDto,
+    description: 'Support message details',
+  })
   @ApiNotFoundResponse({ description: 'Support message not found' })
   findOne(
     @Param('id', ParseIntPipe) id: number,

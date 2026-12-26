@@ -2,7 +2,6 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
-  Inject,
   Injectable,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -13,10 +12,6 @@ import { paginate, type Page, type PageQueryDto } from '../common/pagination.js'
 import { getRequestId } from '../common/request-context.js';
 import { formatEtb } from '../common/utils/format-etb.js';
 import { DishesService } from '../dishes/dishes.service.js';
-import {
-  NOTIFICATIONS_QUEUE,
-  type NotificationsQueuePort,
-} from '../queue/queue.interface.js';
 import { ORDER_INTERNAL_EVENTS } from '../shared/events.js';
 import type { CreateOrderDto } from './dto/create-order.dto.js';
 import { TRANSITIONS } from './order-transitions.js';
@@ -32,7 +27,6 @@ export class OrdersService {
 
   constructor(
     private readonly logger: PinoLogger,
-    @Inject(NOTIFICATIONS_QUEUE) private readonly queue: NotificationsQueuePort,
     private readonly events: EventEmitter2,
     private readonly dishes: DishesService,
   ) {
@@ -148,21 +142,6 @@ export class OrdersService {
       },
       'order created',
     );
-    void this.queue
-      .add(
-        'order-confirmed',
-        { orderId: order.id, reqId },
-        { jobId: `order-confirmed:${order.id}` },
-      )
-      .catch((err: unknown) => {
-        this.logger.error(
-          {
-            orderId: order.id,
-            err: err instanceof Error ? err.message : String(err),
-          },
-          'failed to enqueue order-confirmed job',
-        );
-      });
     this.events.emit(ORDER_INTERNAL_EVENTS.created, order);
     return order;
   }
