@@ -46,9 +46,14 @@ test "$c6" -eq 401 && echo "PASS Attack 6: Missing token blocked (401)"
 c7="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${TOK_ALMAZ}tampered" "$BASE_URL/orders")"
 test "$c7" -eq 401 && echo "PASS Attack 7: Tampered JWT rejected (401)"
 
-# 8: Swagger in non-dev vs response error envelope check on malformed path -> no stack trace
-c8="$(curl -s "$BASE_URL/orders/not-an-id")"
-echo "$c8" | grep -q '"statusCode":400' && echo "PASS Attack 8: Structured 5-field validation error without stack"
+# 8: Swagger /docs hidden in production (404) + error envelope has no stack trace
+if [[ "${NODE_ENV:-}" == "production" ]]; then
+  c8_docs="$(curl -s -o /dev/null -w '%{http_code}' "$ROOT_URL/docs")"
+  test "$c8_docs" -eq 404 && echo "PASS Attack 8: /docs returns 404 in production"
+else
+  c8="$(curl -s "$BASE_URL/orders/not-an-id")"
+  echo "$c8" | grep -q '"statusCode":400' && ! echo "$c8" | grep -qi '"stack"' && echo "PASS Attack 8: Structured error without stack (set NODE_ENV=production to verify /docs 404)"
+fi
 
 # 9: Disallowed CORS preflight origin -> no Allow-Origin echo
 c9="$(curl -sI -X OPTIONS -H 'Origin: https://evil.example' "$BASE_URL/health" | grep -i 'access-control-allow-origin' || true)"

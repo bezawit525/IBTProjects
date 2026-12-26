@@ -231,4 +231,5 @@ Full 14-module dependency graph and file inventory are documented in [docs/archi
 
 | # | Divergence Observed in Current Code | Impacted Files | Scheduled Fix |
 |---|---|---|---|
-| — | All Day 72–74 divergences resolved cleanly (open design trade-offs tracked in [GAPS.md](GAPS.md)) | `—` | Closed (Day 74) |
+
+*(0 open rows — all Day 72–74 divergences closed. Ongoing design trade-offs are tracked in [GAPS.md](GAPS.md).)*

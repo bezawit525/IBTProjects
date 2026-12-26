@@ -1,5 +1,7 @@
 # Security Audit & Findings — Addis Eats API (Day 63)
 
+- **Audit Date:** 2026-12-04 (Day 63)
+
 ## OWASP API Security Top 10 Status
 
 | # | Risk | Status | Control in Addis Eats API |

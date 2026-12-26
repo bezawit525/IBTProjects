@@ -5,7 +5,6 @@ import type { PinoLogger } from 'nestjs-pino';
 import type { AuthUser } from '../common/decorators/current-user.decorator.js';
 import type { DishesService } from '../dishes/dishes.service.js';
 import type { Dish } from '../dishes/dish.types.js';
-import type { NotificationsQueuePort } from '../queue/queue.interface.js';
 import { ORDER_STATUSES, TRANSITIONS } from './order-transitions.js';
 import type { OrderStatus } from './order.types.js';
 import { OrdersService } from './orders.service.js';
@@ -39,12 +38,9 @@ describe('Order Status Transition Matrix (25 pairs) & Price Snapshot', () => {
       findManyIn: (ids: number[]) =>
         ids.map((id) => rows.find((d) => d.id === id)).filter((d): d is Dish => Boolean(d)),
     } as unknown as DishesService;
-    const queue = {
-      add: async () => ({ id: 'job-1' }),
-    } as unknown as NotificationsQueuePort;
     return {
       rows,
-      service: new OrdersService(mockLogger(), queue, new EventEmitter2(), dishesSvc),
+      service: new OrdersService(mockLogger(), new EventEmitter2(), dishesSvc),
     };
   }
 

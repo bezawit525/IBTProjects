@@ -5,9 +5,15 @@ import {
   Post,
 } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
-import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { PinoLogger } from 'nestjs-pino';
 import { Roles } from '../common/decorators/roles.decorator.js';
+import { QueuedJobResponseDto } from '../common/swagger-views.dto.js';
 import {
   NOTIFICATIONS_QUEUE,
   type NotificationsQueuePort,
@@ -48,7 +54,10 @@ export class MaintenanceController {
   @Post('sweep-orphans')
   @Roles('staff')
   @ApiOperation({ summary: 'Enqueue orphan file sweep job (staff only)' })
-  @ApiOkResponse({ description: 'Orphan sweep job queued' })
+  @ApiCreatedResponse({
+    type: QueuedJobResponseDto,
+    description: 'Orphan sweep job queued',
+  })
   triggerSweep() {
     return this.maintenance.enqueueWeeklyOrphanSweep(`manual:${Date.now()}`);
   }
