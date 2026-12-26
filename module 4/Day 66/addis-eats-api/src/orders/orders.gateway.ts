@@ -123,6 +123,7 @@ export class OrdersGateway
     await client.join(`order:${order.id}`);
     const data = { orderId: order.id };
     client.emit('watching', data);
+    // Return a plain object (not { event, data }) so NestJS triggers Socket.IO ack callback.
     return { status: 'watching', ...data };
   }
 

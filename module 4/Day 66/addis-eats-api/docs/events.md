@@ -25,7 +25,7 @@ This document complements [openapi.json](../openapi.json) for real-time events d
 
 | Event | Payload DTO | Validation / Policy | Acknowledgement |
 |---|---|---|---|
-| `watchOrder` | `{ orderId: number }` (`WatchOrderDto`) | `OrderPolicy.can(user, 'read', order)`; throws `WsException('Not found')` on missing or unauthorized orders | `{ event: 'watching', data: { orderId } }` |
+| `watchOrder` | `{ orderId: number }` (`WatchOrderDto`) | `OrderPolicy.can(user, 'read', order)`; throws `WsException('Not found')` on missing or unauthorized orders | Emits `watching` `{ orderId }` and acks `{ status: 'watching', orderId }` |
 | `unwatchOrder` | `{ orderId: number }` (`WatchOrderDto`) | Leaves `order:{orderId}` room | `{ event: 'unwatched', data: { orderId } }` |
 
 ## Server -> Client Events
