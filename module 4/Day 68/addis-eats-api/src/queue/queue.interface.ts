@@ -8,7 +8,7 @@ export type NotificationJobName =
 
 export interface NotificationJobDataMap {
   'order-confirmed': { orderId: number };
-  'triage-support-message': { messageId: number; promptInput?: { text: string; customerName?: string; phone?: string } };
+  'triage-support-message': { messageId: number };
   'sweep-orphans': Record<string, never>;
 }
 

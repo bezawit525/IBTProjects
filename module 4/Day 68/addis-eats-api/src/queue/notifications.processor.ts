@@ -80,10 +80,7 @@ export class NotificationsProcessor implements OnModuleInit {
     if (this.processedIdempotencyKeys.has(key)) {
       return { skipped: true, reason: 'already-triaged' };
     }
-    const updated = await this.support.classifyStoredMessage(
-      data.messageId,
-      data.promptInput,
-    );
+    const updated = await this.support.classifyStoredMessage(data.messageId);
     this.processedIdempotencyKeys.add(key);
     return { triaged: Boolean(updated), messageId: data.messageId };
   }
